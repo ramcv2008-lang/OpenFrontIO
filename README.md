@@ -1,3 +1,17 @@
+> **Personal fork, private use only.** This is a personal copy of
+> [OpenFrontIO](https://github.com/openfrontio/OpenFrontIO), modified to be
+> played alone in single-player mode. It is not affiliated with OpenFront,
+> not hosted for anyone else and not meant for public use. All credit for the
+> game goes to the OpenFront team and its contributors; the original licenses
+> below still apply.
+>
+> Changes in this fork:
+> - Nations stay open to trade unless they are actively fighting you.
+> - Nations renew alliances with a high chance, not a guaranteed one, and no
+>   longer refuse the leader.
+> - New countries can break away mid-game (automatically from the largest
+>   nations, or from an area you choose), friendly to you and not expansionist.
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="proprietary/images/OpenFrontLogoDark.svg">

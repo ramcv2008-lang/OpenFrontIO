@@ -32,6 +32,7 @@ import type {
   SnapshotReader,
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
+import { AttackExecution } from "./AttackExecution";
 import { NationAllianceBehavior } from "./nation/NationAllianceBehavior";
 import { NationAttackBehavior } from "./nation/NationAttackBehavior";
 import { NationEmojiBehavior } from "./nation/NationEmojiBehavior";
@@ -69,6 +70,9 @@ export class NationExecution implements Execution {
   constructor(
     private gameID: GameID,
     private nation: Nation, // Nation contains PlayerInfo with PlayerType.Nation
+    // A country that broke away mid-game: it never expands or starts wars,
+    // and only strikes back at whoever attacks it.
+    private passive = false,
   ) {
     this.random = new PseudoRandom(
       simpleHash(nation.playerInfo.id) + simpleHash(gameID),
@@ -216,7 +220,14 @@ export class NationExecution implements Execution {
 
     if (!this.behaviorsInitialized) {
       this.initializeBehaviors();
-      this.attackBehavior.forceSendAttack(this.mg.terraNullius());
+      if (!this.passive) {
+        this.attackBehavior.forceSendAttack(this.mg.terraNullius());
+      }
+      return;
+    }
+
+    if (this.passive) {
+      this.passiveTick(ticks);
       return;
     }
 
@@ -268,6 +279,59 @@ export class NationExecution implements Execution {
     this.attackBehavior.maybeAttack();
     this.warshipBehavior.counterWarshipInfestation();
     this.nukeBehavior.maybeSendNuke();
+  }
+
+  // What a breakaway country does: trade, build, ally and defend, but never
+  // expand or start a war.
+  private passiveTick(ticks: number): void {
+    const player = this.player;
+    if (player === null) return;
+    if (ticks % this.attackRate !== this.attackTick) {
+      const offset = ticks % this.attackRate;
+      if (
+        offset ===
+        (this.attackTick + Math.floor(this.attackRate / 2)) % this.attackRate
+      ) {
+        this.structureBehavior.handleStructures();
+      }
+      return;
+    }
+    this.emojiBehavior.maybeSendCasualEmoji();
+    this.updateRelationsFromEmbargos();
+    this.allianceBehavior.handleAllianceRequests();
+    this.allianceBehavior.handleAllianceExtensionRequests();
+    this.structureBehavior.handleStructures();
+    this.handleEmbargoesToHostileNations();
+    this.strikeBack();
+  }
+
+  private strikeBack(): void {
+    const player = this.player;
+    if (player === null) return;
+    const hitting = new Set<Player>();
+    for (const attack of player.incomingAttacks()) {
+      const attacker = attack.attacker();
+      if (attacker.isAlive() && !player.isFriendly(attacker)) {
+        hitting.add(attacker);
+      }
+    }
+    for (const attacker of hitting) {
+      const already = player
+        .outgoingAttacks()
+        .some((a) => a.target() === attacker);
+      if (already || !player.sharesBorderWith(attacker)) continue;
+      this.mg.addExecution(
+        new AttackExecution(
+          Math.floor(player.troops() * this.triggerRatio * 0.5),
+          player,
+          attacker.id(),
+        ),
+      );
+    }
+  }
+
+  isPassive(): boolean {
+    return this.passive;
   }
 
   private initializeBehaviors(): void {
@@ -442,6 +506,7 @@ export class NationExecution implements Execution {
       expandRatio: this.expandRatio,
       embargoMalusApplied: [...this.embargoMalusApplied],
       spawnExecAdded: this.spawnExecAdded,
+      passive: this.passive,
       behaviors: this.behaviorsInitialized
         ? {
             emoji: this.emojiBehavior.snapshot(w),
@@ -480,6 +545,7 @@ export class NationExecution implements Execution {
     this.expandRatio = s.expandRatio;
     this.embargoMalusApplied = new Set(s.embargoMalusApplied);
     this.spawnExecAdded = s.spawnExecAdded;
+    this.passive = s.passive ?? false;
     this.behaviorsInitialized = s.behaviors !== null;
     const b = s.behaviors;
     const player = this.player;
@@ -535,6 +601,7 @@ const NationStateSchema = z.object({
   expandRatio: zFinite(),
   embargoMalusApplied: z.array(z.string()),
   spawnExecAdded: z.boolean(),
+  passive: z.boolean().optional(),
   behaviors: z
     .object({
       emoji: VersionedSchema,

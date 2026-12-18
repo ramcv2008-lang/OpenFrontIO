@@ -44,6 +44,8 @@ test("only Nation and Spawn executions, and the editor, add players", () => {
     "execution/CrowdControlExecution.ts addNation",
     "execution/CrowdControlExecution.ts addPlayer",
     "execution/NationExecution.ts addPlayer",
+    // Breakaway countries: "Free <parent name>", a name already on the map.
+    "execution/SecessionExecution.ts addNation",
     "execution/SpawnExecution.ts addPlayer",
   ]);
 });

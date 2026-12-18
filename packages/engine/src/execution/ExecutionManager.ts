@@ -28,6 +28,10 @@ import { NoOpExecution } from "./NoOpExecution";
 import { PauseExecution } from "./PauseExecution";
 import { QuickChatExecution } from "./QuickChatExecution";
 import { RetreatExecution } from "./RetreatExecution";
+import {
+  AutoSecessionExecution,
+  SecessionExecution,
+} from "./SecessionExecution";
 import { SpawnExecution } from "./SpawnExecution";
 import { TargetPlayerExecution } from "./TargetPlayerExecution";
 import { TransportShipExecution } from "./TransportShipExecution";
@@ -114,6 +118,13 @@ export class Executor {
         return new EmbargoExecution(player, intent.targetID, intent.action);
       case "embargo_all":
         return new EmbargoAllExecution(player, intent.action);
+      case "secede":
+        return new SecessionExecution(
+          this.gameID_,
+          player,
+          intent.parent,
+          intent.tiles,
+        );
       case "build_unit":
         return new ConstructionExecution(
           player,
@@ -181,5 +192,17 @@ export class Executor {
       execs.push(new NationExecution(this.gameID_, nation));
     }
     return execs;
+  }
+
+  /** Splits the largest nations now and then, when the game asks for it. */
+  autoSecessionExecutions(): Execution[] {
+    const mode = this.mg.config().gameConfig().secessionMode;
+    if (mode !== "auto" && mode !== "both") return [];
+    return [
+      new AutoSecessionExecution(
+        this.gameID_,
+        new PseudoRandom(simpleHash(this.gameID_) + 4547),
+      ),
+    ];
   }
 }

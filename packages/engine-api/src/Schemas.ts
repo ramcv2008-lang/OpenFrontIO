@@ -42,6 +42,7 @@ export type Intent =
   | MoveWarshipIntent
   | MarkDisconnectedIntent
   | EmbargoAllIntent
+  | SecedeIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -57,6 +58,7 @@ export type CancelAttackIntent = z.infer<typeof CancelAttackIntentSchema>;
 export type SpawnIntent = z.infer<typeof SpawnIntentSchema>;
 export type BoatAttackIntent = z.infer<typeof BoatAttackIntentSchema>;
 export type EmbargoAllIntent = z.infer<typeof EmbargoAllIntentSchema>;
+export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
 export type AllianceRejectIntent = z.infer<typeof AllianceRejectIntentSchema>;
@@ -368,6 +370,9 @@ export const GameConfigSchema = z.compile(
     // Lets players' Crowd Control viewers buy crowd_control effects on them.
     // Singleplayer and unlisted private lobbies only (IntentAuthorization).
     crowdControl: z.boolean().optional(),
+    // New countries breaking away mid-game: automatically out of the largest
+    // nations, by the player's choice of region, or both. Off when unset.
+    secessionMode: z.enum(["off", "auto", "player", "both"]).optional(),
     // Stripped from gameStartInfo and from the advertised lobby config: sibling
     // ids are private lobby ids, which are join secrets.
     pool: PoolConfigSchema.optional(),
@@ -500,6 +505,14 @@ export const EmbargoIntentSchema = z.object({
   type: z.literal("embargo"),
   targetID: MappedID,
   action: z.union([z.literal("start"), z.literal("stop")]),
+});
+
+// The player picks tiles of one country (theirs or a nation's) that break
+// away as a new country. Only when the game's secessionMode allows it.
+export const SecedeIntentSchema = z.object({
+  type: z.literal("secede"),
+  parent: MappedID,
+  tiles: z.array(zb.uint()).max(500_000),
 });
 
 export const EmbargoAllIntentSchema = z.object({
@@ -741,6 +754,7 @@ export const IntentSchema = z.compile(
     EmbargoIntentSchema,
     EmbargoAllIntentSchema,
     MoveWarshipIntentSchema,
+    SecedeIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,
