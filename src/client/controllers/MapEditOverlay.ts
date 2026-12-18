@@ -3,6 +3,7 @@ import { EventBus } from "@openfront/shared/EventBus";
 import { DragEvent, ZoomEvent } from "../InputHandler";
 import { TransformHandler } from "../TransformHandler";
 import { PauseGameIntentEvent } from "../Transport";
+import { translateText } from "../Utils";
 
 /** What a map tool does with the pointer on the overlay. */
 export interface MapEditHandlers {
@@ -247,17 +248,62 @@ export class OutlineRecorder {
   }
 }
 
-/** The shared look of a map tool's panel, above the game's top bar. */
+// Where the player last dragged a tool panel to, kept for the next tool.
+let panelSpot: { left: number; top: number } | null = null;
+
+/**
+ * The shared look of a map tool's panel, above the game's top bar. The
+ * player can drag it anywhere by any spot that isn't a button or a field.
+ */
 export function createToolPanel(): HTMLDivElement {
   const panel = document.createElement("div");
   panel.style.cssText =
     "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2000;" +
     "background:rgba(17,24,39,.94);color:#fff;border-radius:10px;padding:10px 12px;" +
-    "font:14px sans-serif;width:min(460px,calc(100vw - 24px));box-shadow:0 6px 20px rgba(0,0,0,.5)";
+    "font:14px sans-serif;width:min(460px,calc(100vw - 24px));box-shadow:0 6px 20px rgba(0,0,0,.5);" +
+    "cursor:move;touch-action:none;user-select:none";
+  panel.title = translateText("map_tools.drag_panel");
+  if (panelSpot !== null) placePanel(panel, panelSpot.left, panelSpot.top);
   // Typing must not reach the game's keyboard shortcuts.
   panel.addEventListener("keydown", (ev) => ev.stopPropagation());
   panel.addEventListener("keyup", (ev) => ev.stopPropagation());
+
+  let grab: { dx: number; dy: number; id: number } | null = null;
+  panel.addEventListener("pointerdown", (ev) => {
+    const target = ev.target as HTMLElement;
+    if (target.closest("button, input, select, textarea, label")) return;
+    const r = panel.getBoundingClientRect();
+    grab = {
+      dx: ev.clientX - r.left,
+      dy: ev.clientY - r.top,
+      id: ev.pointerId,
+    };
+    panel.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  });
+  panel.addEventListener("pointermove", (ev) => {
+    if (grab === null || ev.pointerId !== grab.id) return;
+    placePanel(panel, ev.clientX - grab.dx, ev.clientY - grab.dy);
+  });
+  const drop = (ev: PointerEvent) => {
+    if (grab === null || ev.pointerId !== grab.id) return;
+    grab = null;
+    const r = panel.getBoundingClientRect();
+    panelSpot = { left: r.left, top: r.top };
+  };
+  panel.addEventListener("pointerup", drop);
+  panel.addEventListener("pointercancel", drop);
   return panel;
+}
+
+/** Puts the panel's top-left corner at (left, top), kept on screen. */
+function placePanel(panel: HTMLElement, left: number, top: number) {
+  const r = panel.getBoundingClientRect();
+  const w = r.width || Math.min(460, innerWidth - 24);
+  const h = r.height || 100;
+  panel.style.transform = "none";
+  panel.style.left = `${Math.max(0, Math.min(left, innerWidth - w))}px`;
+  panel.style.top = `${Math.max(0, Math.min(top, innerHeight - Math.min(h, 60)))}px`;
 }
 
 export function toolButton(id: string, label: string): string {

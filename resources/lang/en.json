@@ -4464,5 +4464,8 @@
     "draw": "Draw",
     "hint": "The game is paused. Draw a loop with the left mouse button; letting go removes every building inside, whoever owns it. Scroll zooms, right drag moves the map.",
     "done": "Buildings inside the loop were removed."
+  },
+  "map_tools": {
+    "drag_panel": "Drag to move this box"
   }
 }
