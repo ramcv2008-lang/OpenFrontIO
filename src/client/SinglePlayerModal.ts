@@ -160,6 +160,8 @@ const DEFAULT_OPTIONS = {
   instantBuild: false,
   randomSpawn: false,
   crowdControl: false,
+  autoSecession: false,
+  playerSecession: false,
   useRandomMap: false,
   gameMode: GameMode.FFA,
   teamCount: 2 as TeamCountConfig,
@@ -230,6 +232,8 @@ export class SinglePlayerModal extends BaseModal {
   @state() private defaultNationCount: number = 0;
   @state() private bots: number = DEFAULT_OPTIONS.bots;
   @state() private infiniteGold: boolean = DEFAULT_OPTIONS.infiniteGold;
+  @state() private autoSecession: boolean = DEFAULT_OPTIONS.autoSecession;
+  @state() private playerSecession: boolean = DEFAULT_OPTIONS.playerSecession;
   @state() private infiniteTroops: boolean = DEFAULT_OPTIONS.infiniteTroops;
   @state() private compactMap: boolean = DEFAULT_OPTIONS.compactMap;
   @state() private maxTimer: boolean = DEFAULT_OPTIONS.maxTimer;
@@ -679,6 +683,14 @@ export class SinglePlayerModal extends BaseModal {
                       ]
                     : []),
                   {
+                    labelKey: "secession.auto_setting",
+                    checked: this.autoSecession,
+                  },
+                  {
+                    labelKey: "secession.player_setting",
+                    checked: this.playerSecession,
+                  },
+                  {
                     labelKey: "game_settings.infinite_gold",
                     checked: this.infiniteGold,
                   },
@@ -899,6 +911,8 @@ export class SinglePlayerModal extends BaseModal {
     this.nations = 0;
     this.defaultNationCount = 0;
     this.infiniteGold = DEFAULT_OPTIONS.infiniteGold;
+    this.autoSecession = DEFAULT_OPTIONS.autoSecession;
+    this.playerSecession = DEFAULT_OPTIONS.playerSecession;
     this.infiniteTroops = DEFAULT_OPTIONS.infiniteTroops;
     this.compactMap = DEFAULT_OPTIONS.compactMap;
     this.maxTimer = DEFAULT_OPTIONS.maxTimer;
@@ -1207,6 +1221,12 @@ export class SinglePlayerModal extends BaseModal {
         break;
       case "game_settings.infinite_gold":
         this.infiniteGold = checked;
+        break;
+      case "secession.auto_setting":
+        this.autoSecession = checked;
+        break;
+      case "secession.player_setting":
+        this.playerSecession = checked;
         break;
       case "game_settings.infinite_troops":
         this.infiniteTroops = checked;
@@ -1557,6 +1577,14 @@ export class SinglePlayerModal extends BaseModal {
             // The toggle only shows while connected, so a connection that
             // drops at launch doesn't silently undo the streamer's choice.
             ...(this.crowdControl ? { crowdControl: true } : {}),
+            secessionMode:
+              this.autoSecession && this.playerSecession
+                ? "both"
+                : this.autoSecession
+                  ? "auto"
+                  : this.playerSecession
+                    ? "player"
+                    : "off",
             disabledUnits: this.disabledUnits.filter((unit): unit is UnitType =>
               Object.values(UnitType).includes(unit),
             ),

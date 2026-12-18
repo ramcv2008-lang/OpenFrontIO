@@ -190,6 +190,14 @@ export class SendEmbargoIntentEvent implements GameEvent {
   ) {}
 }
 
+/** Tiles of `parent` that break away as a new country. */
+export class SendSecedeIntentEvent implements GameEvent {
+  constructor(
+    public readonly parent: PlayerView,
+    public readonly tiles: TileRef[],
+  ) {}
+}
+
 export class SendEmbargoAllIntentEvent implements GameEvent {
   constructor(public readonly action: "start" | "stop") {}
 }
@@ -361,6 +369,7 @@ export class Transport {
     this.subscribe(SendEmbargoAllIntentEvent, (e) =>
       this.onSendEmbargoAllIntent(e),
     );
+    this.subscribe(SendSecedeIntentEvent, (e) => this.onSendSecedeIntent(e));
     this.subscribe(BuildUnitIntentEvent, (e) => this.onBuildUnitIntent(e));
 
     this.subscribe(PauseGameIntentEvent, (e) => this.onPauseGameIntent(e));
@@ -1032,6 +1041,14 @@ export class Transport {
       type: "embargo",
       targetID: event.target.id(),
       action: event.action,
+    });
+  }
+
+  private onSendSecedeIntent(event: SendSecedeIntentEvent) {
+    this.sendIntent({
+      type: "secede",
+      parent: event.parent.id(),
+      tiles: event.tiles,
     });
   }
 

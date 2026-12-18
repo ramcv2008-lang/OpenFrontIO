@@ -4425,5 +4425,18 @@
     "refresh_failed": "Couldn't load your boosters. They may already be active.",
     "retry": "Retry",
     "size": "{matches, plural, one {# match} other {# matches}}"
+  },
+  "secession": {
+    "menu": "New country",
+    "title": "New country from {name}: paint the part that breaks away",
+    "paint": "Paint",
+    "erase": "Erase",
+    "move_map": "Move map",
+    "brush": "Brush",
+    "count": "{count} of {total} tiles",
+    "confirm": "Declare independence",
+    "cancel": "Cancel",
+    "auto_setting": "New countries (automatic)",
+    "player_setting": "New countries (you choose)"
   }
 }
