@@ -1,11 +1,20 @@
 {
   "name": "OpenFront (private fork)",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
-  "hostRequirements": { "memory": "8gb" },
+  "hostRequirements": {
+    "memory": "8gb"
+  },
   "postCreateCommand": "npm install -g npm@12 && npm run inst",
-  "postStartCommand": "nohup bash -c 'SKIP_BROWSER_OPEN=true npm run dev' > /tmp/openfront-dev.log 2>&1 &",
-  "forwardPorts": [9000],
+  "forwardPorts": [
+    9000
+  ],
   "portsAttributes": {
-    "9000": { "label": "Play the game", "onAutoForward": "openBrowser" }
+    "9000": {
+      "label": "Play the game",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postAttachCommand": {
+    "game": "SKIP_BROWSER_OPEN=true npm run dev"
   }
 }
