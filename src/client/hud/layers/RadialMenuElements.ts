@@ -29,6 +29,7 @@ import { TooltipItem } from "./RadialMenu";
 
 import { EventBus } from "@openfront/shared/EventBus";
 import { StartSecessionPaintEvent } from "../../controllers/SecessionPaintController";
+import { StartTerraformEvent } from "../../controllers/TerraformController";
 import {
   BuildUnitIntentEvent,
   SendUpgradeStructureIntentEvent,
@@ -111,6 +112,7 @@ export const COLORS = {
   trade: "#0891b2",
   embargo: "#7c3aed",
   secede: "#0d9488",
+  terraform: "#a16207",
   tooltip: {
     cost: "#f59e0b",
     count: "#94a3b8",
@@ -237,6 +239,23 @@ const secedeElement: MenuElement = {
     params.closeMenu();
   },
 };
+
+const terraformElement: MenuElement = {
+  id: "terraform",
+  name: "terraform",
+  disabled: () => false,
+  color: COLORS.terraform,
+  text: translateText("terraform.menu"),
+  fontSize: "11px",
+  action: (params: MenuElementParams) => {
+    params.eventBus.emit(new StartTerraformEvent(params.tile));
+    params.closeMenu();
+  },
+};
+
+function canTerraform(params: MenuElementParams): boolean {
+  return params.game.config?.()?.gameConfig?.()?.terraforming === true;
+}
 
 function canSecede(params: MenuElementParams): boolean {
   const mode = params.game.config?.()?.gameConfig?.()?.secessionMode;
@@ -856,6 +875,7 @@ export const rootMenuElement: MenuElement = {
     ];
 
     if (canSecede(params)) menuItems.push(secedeElement);
+    if (canTerraform(params)) menuItems.push(terraformElement);
 
     return menuItems.filter((item): item is MenuElement => item !== null);
   },

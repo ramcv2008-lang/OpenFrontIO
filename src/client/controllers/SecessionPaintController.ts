@@ -132,7 +132,7 @@ export class SecessionPaintController implements Controller {
 
     const panel = document.createElement("div");
     panel.style.cssText =
-      "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:41;" +
+      "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2000;" +
       "background:rgba(17,24,39,.94);color:#fff;border-radius:10px;padding:10px 12px;" +
       "font:14px sans-serif;width:min(440px,calc(100vw - 24px));box-shadow:0 6px 20px rgba(0,0,0,.5)";
     const btn = (id: string, label: string) =>

@@ -4443,5 +4443,16 @@
     "count_across": "{count} tiles",
     "name_placeholder": "Name (empty: Free {name})",
     "hint": "Scroll to zoom. Drag with the right mouse button to move the map."
+  },
+  "terraform": {
+    "menu": "Terraform",
+    "title": "Terraform: paint your land, free land or the sea",
+    "water": "Water",
+    "plains": "Plains",
+    "highland": "Hills",
+    "mountain": "Mountains",
+    "hint": "Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
+    "done": "Done",
+    "setting": "Terraforming"
   }
 }

@@ -200,6 +200,14 @@ export class SendSecedeIntentEvent implements GameEvent {
   ) {}
 }
 
+/** Tiles the player reshapes into `terrain`. */
+export class SendTerraformIntentEvent implements GameEvent {
+  constructor(
+    public readonly tiles: TileRef[],
+    public readonly terrain: "water" | "plains" | "highland" | "mountain",
+  ) {}
+}
+
 export class SendEmbargoAllIntentEvent implements GameEvent {
   constructor(public readonly action: "start" | "stop") {}
 }
@@ -372,6 +380,13 @@ export class Transport {
       this.onSendEmbargoAllIntent(e),
     );
     this.subscribe(SendSecedeIntentEvent, (e) => this.onSendSecedeIntent(e));
+    this.subscribe(SendTerraformIntentEvent, (e) =>
+      this.sendIntent({
+        type: "terraform",
+        tiles: e.tiles,
+        terrain: e.terrain,
+      }),
+    );
     this.subscribe(BuildUnitIntentEvent, (e) => this.onBuildUnitIntent(e));
 
     this.subscribe(PauseGameIntentEvent, (e) => this.onPauseGameIntent(e));

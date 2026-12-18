@@ -162,6 +162,7 @@ const DEFAULT_OPTIONS = {
   crowdControl: false,
   autoSecession: false,
   playerSecession: false,
+  terraforming: true,
   useRandomMap: false,
   gameMode: GameMode.FFA,
   teamCount: 2 as TeamCountConfig,
@@ -234,6 +235,7 @@ export class SinglePlayerModal extends BaseModal {
   @state() private infiniteGold: boolean = DEFAULT_OPTIONS.infiniteGold;
   @state() private autoSecession: boolean = DEFAULT_OPTIONS.autoSecession;
   @state() private playerSecession: boolean = DEFAULT_OPTIONS.playerSecession;
+  @state() private terraforming: boolean = DEFAULT_OPTIONS.terraforming;
   @state() private infiniteTroops: boolean = DEFAULT_OPTIONS.infiniteTroops;
   @state() private compactMap: boolean = DEFAULT_OPTIONS.compactMap;
   @state() private maxTimer: boolean = DEFAULT_OPTIONS.maxTimer;
@@ -691,6 +693,10 @@ export class SinglePlayerModal extends BaseModal {
                     checked: this.playerSecession,
                   },
                   {
+                    labelKey: "terraform.setting",
+                    checked: this.terraforming,
+                  },
+                  {
                     labelKey: "game_settings.infinite_gold",
                     checked: this.infiniteGold,
                   },
@@ -913,6 +919,7 @@ export class SinglePlayerModal extends BaseModal {
     this.infiniteGold = DEFAULT_OPTIONS.infiniteGold;
     this.autoSecession = DEFAULT_OPTIONS.autoSecession;
     this.playerSecession = DEFAULT_OPTIONS.playerSecession;
+    this.terraforming = DEFAULT_OPTIONS.terraforming;
     this.infiniteTroops = DEFAULT_OPTIONS.infiniteTroops;
     this.compactMap = DEFAULT_OPTIONS.compactMap;
     this.maxTimer = DEFAULT_OPTIONS.maxTimer;
@@ -1227,6 +1234,9 @@ export class SinglePlayerModal extends BaseModal {
         break;
       case "secession.player_setting":
         this.playerSecession = checked;
+        break;
+      case "terraform.setting":
+        this.terraforming = checked;
         break;
       case "game_settings.infinite_troops":
         this.infiniteTroops = checked;
@@ -1585,6 +1595,7 @@ export class SinglePlayerModal extends BaseModal {
                   : this.playerSecession
                     ? "player"
                     : "off",
+            terraforming: this.terraforming,
             disabledUnits: this.disabledUnits.filter((unit): unit is UnitType =>
               Object.values(UnitType).includes(unit),
             ),

@@ -1,7 +1,6 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { PlayerType } from "@openfront/engine-api/game/GameTypes";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
-import { AttackExecution } from "@openfront/engine/execution/AttackExecution";
 import { NationExecution } from "@openfront/engine/execution/NationExecution";
 import {
   AutoSecessionExecution,

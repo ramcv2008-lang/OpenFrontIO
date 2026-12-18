@@ -32,6 +32,7 @@ import {
   AutoSecessionExecution,
   SecessionExecution,
 } from "./SecessionExecution";
+import { TerraformExecution } from "./TerraformExecution";
 import { SpawnExecution } from "./SpawnExecution";
 import { TargetPlayerExecution } from "./TargetPlayerExecution";
 import { TransportShipExecution } from "./TransportShipExecution";
@@ -127,6 +128,8 @@ export class Executor {
           intent.name ?? "",
           intent.acrossBorders ?? false,
         );
+      case "terraform":
+        return new TerraformExecution(player, intent.tiles, intent.terrain);
       case "build_unit":
         return new ConstructionExecution(
           player,

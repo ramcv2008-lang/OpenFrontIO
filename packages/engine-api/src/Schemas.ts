@@ -43,6 +43,7 @@ export type Intent =
   | MarkDisconnectedIntent
   | EmbargoAllIntent
   | SecedeIntent
+  | TerraformIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -59,6 +60,7 @@ export type SpawnIntent = z.infer<typeof SpawnIntentSchema>;
 export type BoatAttackIntent = z.infer<typeof BoatAttackIntentSchema>;
 export type EmbargoAllIntent = z.infer<typeof EmbargoAllIntentSchema>;
 export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
+export type TerraformIntent = z.infer<typeof TerraformIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
 export type AllianceRejectIntent = z.infer<typeof AllianceRejectIntentSchema>;
@@ -373,6 +375,8 @@ export const GameConfigSchema = z.compile(
     // New countries breaking away mid-game: automatically out of the largest
     // nations, by the player's choice of region, or both. Off when unset.
     secessionMode: z.enum(["off", "auto", "player", "both"]).optional(),
+    // The player may reshape the terrain mid-game. Off when unset.
+    terraforming: z.boolean().optional(),
     // Stripped from gameStartInfo and from the advertised lobby config: sibling
     // ids are private lobby ids, which are join secrets.
     pool: PoolConfigSchema.optional(),
@@ -517,6 +521,14 @@ export const SecedeIntentSchema = z.object({
   name: z.string().max(64).optional(),
   // Tiles of any countries break away, not only the parent's.
   acrossBorders: z.boolean().optional(),
+});
+
+// The player reshapes tiles: their own land, unowned land, or water. Only
+// when the game allows terraforming.
+export const TerraformIntentSchema = z.object({
+  type: z.literal("terraform"),
+  tiles: z.array(zb.uint()).max(200_000),
+  terrain: z.enum(["water", "plains", "highland", "mountain"]),
 });
 
 export const EmbargoAllIntentSchema = z.object({
@@ -759,6 +771,7 @@ export const IntentSchema = z.compile(
     EmbargoAllIntentSchema,
     MoveWarshipIntentSchema,
     SecedeIntentSchema,
+    TerraformIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,
