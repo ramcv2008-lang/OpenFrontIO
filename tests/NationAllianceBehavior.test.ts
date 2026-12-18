@@ -195,8 +195,9 @@ describe("AllianceBehavior.handleAllianceExtensionRequests", () => {
     return { game, nation, ally, alliance, allianceBehavior };
   }
 
-  it("renews the alliance with an ally much stronger than itself", async () => {
+  it("renews the alliance when its renewal roll succeeds", async () => {
     const { game, alliance, allianceBehavior } = await setupRenewal(500_000);
+    vi.spyOn(allianceBehavior, "renewalChance").mockReturnValue(100);
     const expiresAt = alliance.expiresAt();
 
     allianceBehavior.handleAllianceExtensionRequests();
@@ -204,6 +205,37 @@ describe("AllianceBehavior.handleAllianceExtensionRequests", () => {
 
     expect(alliance.expiresAt()).toBeGreaterThan(expiresAt);
     expect(alliance.onlyOneAgreedToExtend()).toBe(false);
+  });
+
+  it("lets the alliance run out when its renewal roll fails", async () => {
+    const { game, alliance, allianceBehavior } = await setupRenewal(500_000);
+    vi.spyOn(allianceBehavior, "renewalChance").mockReturnValue(0);
+    const spy = vi.spyOn(game, "addExecution");
+
+    allianceBehavior.handleAllianceExtensionRequests();
+
+    expect(
+      spy.mock.calls.some((c) => c[0] instanceof AllianceExtensionExecution),
+    ).toBe(false);
+    expect(alliance.onlyOneAgreedToExtend()).toBe(true);
+  });
+
+  it("is likely but not certain to renew with the land leader on Impossible", async () => {
+    // The ally holds half the map and far more troops: it leads.
+    const { ally, allianceBehavior } = await setupRenewal(500_000);
+    const chance = allianceBehavior.renewalChance(ally);
+    expect(chance).toBeGreaterThanOrEqual(80);
+    expect(chance).toBeLessThan(100);
+  });
+
+  it("rolls once per renewal request, so asking again does not reroll", async () => {
+    const { game, alliance, allianceBehavior } = await setupRenewal(500_000);
+    const spy = vi.spyOn(game, "addExecution");
+    allianceBehavior.handleAllianceExtensionRequests();
+    const first = spy.mock.calls.length;
+    allianceBehavior.handleAllianceExtensionRequests();
+    expect(spy.mock.calls.length).toBe(first * 2);
+    expect(alliance.onlyOneAgreedToExtend()).toBe(true);
   });
 
   it("lets the alliance run out with a weaker ally it distrusts", async () => {

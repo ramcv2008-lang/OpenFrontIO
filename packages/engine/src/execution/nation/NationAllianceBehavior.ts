@@ -89,12 +89,43 @@ export class NationAllianceBehavior {
       if (!alliance.onlyOneAgreedToExtend()) continue;
 
       const human = alliance.other(this.player);
-      if (!this.getAllianceDecision(human, true, true)) continue;
+      if (!this.wantsToRenew(alliance.id(), alliance.expiresAt(), human)) {
+        continue;
+      }
 
       this.game.addExecution(
         new AllianceExtensionExecution(this.player, human.id()),
       );
     }
+  }
+
+  /**
+   * Renewal is likely but never guaranteed, on every difficulty, including
+   * for the leader. Each renewal request gets one roll, seeded by the
+   * alliance and its expiry, so asking again in later ticks does not reroll.
+   */
+  renewalChance(otherPlayer: Player): number {
+    if (otherPlayer.isTraitor()) return 10;
+    const relation = this.player.relation(otherPlayer);
+    if (relation < Relation.Neutral) return 0;
+    const base = {
+      [Difficulty.Easy]: 95,
+      [Difficulty.Medium]: 92,
+      [Difficulty.Hard]: 88,
+      [Difficulty.Impossible]: 85,
+    }[this.game.config().gameConfig().difficulty];
+    return relation >= Relation.Friendly ? Math.min(98, base + 10) : base;
+  }
+
+  private wantsToRenew(
+    allianceID: number,
+    expiresAt: number,
+    otherPlayer: Player,
+  ): boolean {
+    const roll = new PseudoRandom(
+      allianceID * 7919 + expiresAt * 31 + this.player.smallID(),
+    ).nextInt(0, 100);
+    return roll < this.renewalChance(otherPlayer);
   }
 
   maybeSendAllianceRequests(borderingEnemies: Player[]) {

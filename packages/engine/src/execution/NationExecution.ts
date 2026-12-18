@@ -5,7 +5,6 @@ import {
   Nation,
   PlayerID,
   PlayerType,
-  Relation,
   TerrainType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
@@ -403,25 +402,14 @@ export class NationExecution implements Execution {
         return;
       }
 
-      /* When player is hostile starts embargo. Do not stop until neutral again */
-      if (
-        player.relation(other) <= Relation.Hostile &&
-        !player.hasEmbargoAgainst(other) &&
-        !player.isOnSameTeam(other)
-      ) {
+      // Nations stay open to trade unless they are actively fighting the
+      // other player (an attack in either direction is under way).
+      const fighting =
+        player.incomingAttacks().some((a) => a.attacker() === other) ||
+        player.outgoingAttacks().some((a) => a.target() === other);
+      if (fighting && !player.hasEmbargoAgainst(other)) {
         player.addEmbargo(other, false);
-      } else if (
-        player.relation(other) >= Relation.Neutral &&
-        player.hasEmbargoAgainst(other) &&
-        difficulty !== Difficulty.Hard &&
-        difficulty !== Difficulty.Impossible
-      ) {
-        player.stopEmbargo(other);
-      } else if (
-        player.relation(other) >= Relation.Friendly &&
-        player.hasEmbargoAgainst(other) &&
-        difficulty !== Difficulty.Impossible
-      ) {
+      } else if (!fighting && player.hasEmbargoAgainst(other)) {
         player.stopEmbargo(other);
       }
     });
