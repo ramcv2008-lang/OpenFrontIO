@@ -339,24 +339,18 @@ describe("Alliances with the leader", () => {
     },
   );
 
-  it.each([
-    ["far", true],
-    ["big0", false],
-  ])(
-    "Impossible: %s renews its alliance with the runaway leader without friendship: %s",
-    async (id, expected) => {
+  it.each(["far", "big0"])(
+    "Impossible: %s is likely, but not certain, to renew with the runaway leader",
+    async (id) => {
       const { game, leader, nation, allianceBehavior } =
         await setupFarFromLeader(id, 0, true);
       game.addExecution(new AllianceExtensionExecution(leader, nation.id()));
       game.executeNextTick();
       expect(nation.allianceWith(leader)!.onlyOneAgreedToExtend()).toBe(true);
-      const spy = vi.spyOn(game, "addExecution");
 
-      allianceBehavior.handleAllianceExtensionRequests();
-
-      expect(
-        spy.mock.calls.some((c) => c[0] instanceof AllianceExtensionExecution),
-      ).toBe(expected);
+      const chance = allianceBehavior.renewalChance(leader);
+      expect(chance).toBeGreaterThanOrEqual(80);
+      expect(chance).toBeLessThan(100);
     },
   );
 
