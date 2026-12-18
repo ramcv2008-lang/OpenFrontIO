@@ -5,6 +5,13 @@
 > game goes to the OpenFront team and its contributors; the original licenses
 > below still apply.
 >
+> **To play without installing anything:** on this repository's GitHub page,
+> click the green **Code** button, open the **Codespaces** tab and click
+> **Create codespace on main**. The first start takes about 5 to 10 minutes.
+> When a "Play the game" tab or an **Open in Browser** button appears, click
+> it, then choose **Solo**. Next time, reopen the same codespace from the
+> same menu: it starts much faster.
+>
 > Changes in this fork:
 > - Nations stay open to trade unless they are actively fighting you.
 > - Nations renew alliances with a high chance, not a guaranteed one, and no

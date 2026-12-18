@@ -568,6 +568,8 @@ export default defineConfig(({ mode }) => {
       port: 9000,
       strictPort: true,
       host: process.env.VITE_HOST === "lan",
+      // GitHub Codespaces serves the game at <name>-9000.app.github.dev.
+      allowedHosts: process.env.CODESPACES ? [".app.github.dev"] : undefined,
       // Automatically open the browser when the server starts
       open: process.env.SKIP_BROWSER_OPEN !== "true",
       proxy: {
