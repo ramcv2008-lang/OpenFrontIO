@@ -2,13 +2,13 @@ import { TileRef } from "@openfront/engine-api/game/GameMap";
 import { Cell } from "@openfront/engine-api/game/GameTypes";
 import { EventBus, GameEvent } from "@openfront/shared/EventBus";
 import { Controller } from "../Controller";
-import { CloseViewEvent } from "../InputHandler";
+import { CloseViewEvent, DragEvent, ZoomEvent } from "../InputHandler";
 import { TransformHandler } from "../TransformHandler";
 import { SendSecedeIntentEvent } from "../Transport";
 import { translateText } from "../Utils";
 import { GameView, PlayerView } from "../view";
 
-/** Opens the painter for a new country carved out of `parent`. */
+/** Opens the painter for a new country, starting from `parent`'s land. */
 export class StartSecessionPaintEvent implements GameEvent {
   constructor(
     public readonly parent: PlayerView,
@@ -19,19 +19,25 @@ export class StartSecessionPaintEvent implements GameEvent {
 type Tool = "paint" | "erase" | "move";
 
 const MIN_TILES = 20;
+const MAX_NAME = 32;
 
 /**
- * The player paints the part of a country (a nation's or their own) that
- * breaks away as a new country. While painting, a screen-space overlay takes
- * the pointer, so dragging paints instead of panning; "Move map" hands the
- * pointer back to the map.
+ * The player paints the land that breaks away as a new country, and may
+ * name it. Bound to one country, the brush only takes that country's tiles;
+ * across borders, it takes the tiles of any country (never free land).
+ *
+ * A screen-space overlay takes the pointer while painting, so a left drag
+ * paints. The map still moves: the wheel zooms, a right or middle drag pans,
+ * and "Move map" hands the pointer back to the map entirely (for touch).
  */
 export class SecessionPaintController implements Controller {
   private parent: PlayerView | null = null;
   private selected = new Set<TileRef>();
   private tool: Tool = "paint";
+  private acrossBorders = false;
   private radius = 6;
   private painting = false;
+  private panning: { x: number; y: number } | null = null;
   private hover: { x: number; y: number } | null = null;
   private frame = 0;
 
@@ -58,9 +64,9 @@ export class SecessionPaintController implements Controller {
     this.parent = e.parent;
     this.selected = new Set();
     this.tool = "paint";
+    this.acrossBorders = false;
     this.buildDom();
-    const c = new Cell(this.game.x(e.tile), this.game.y(e.tile));
-    this.brush(c);
+    this.brush(new Cell(this.game.x(e.tile), this.game.y(e.tile)));
     this.loop();
   }
 
@@ -72,6 +78,7 @@ export class SecessionPaintController implements Controller {
     this.panel = null;
     this.parent = null;
     this.painting = false;
+    this.panning = null;
   }
 
   private buildDom() {
@@ -79,18 +86,47 @@ export class SecessionPaintController implements Controller {
     overlay.style.cssText =
       "position:fixed;inset:0;width:100vw;height:100vh;z-index:40;cursor:crosshair;touch-action:none";
     overlay.addEventListener("pointerdown", (ev) => {
-      if (ev.button !== 0) return;
-      this.painting = true;
       overlay.setPointerCapture(ev.pointerId);
-      this.brushAt(ev.clientX, ev.clientY);
+      if (ev.button === 0) {
+        this.painting = true;
+        this.brushAt(ev.clientX, ev.clientY);
+      } else if (ev.button === 1 || ev.button === 2) {
+        ev.preventDefault();
+        this.panning = { x: ev.clientX, y: ev.clientY };
+        overlay.style.cursor = "grabbing";
+      }
     });
     overlay.addEventListener("pointermove", (ev) => {
       this.hover = { x: ev.clientX, y: ev.clientY };
-      if (this.painting) this.brushAt(ev.clientX, ev.clientY);
+      if (this.panning) {
+        this.eventBus.emit(
+          new DragEvent(
+            ev.clientX - this.panning.x,
+            ev.clientY - this.panning.y,
+          ),
+        );
+        this.panning = { x: ev.clientX, y: ev.clientY };
+      } else if (this.painting) {
+        this.brushAt(ev.clientX, ev.clientY);
+      }
     });
-    overlay.addEventListener("pointerup", () => (this.painting = false));
+    const stop = () => {
+      this.painting = false;
+      this.panning = null;
+      overlay.style.cursor = "crosshair";
+    };
+    overlay.addEventListener("pointerup", stop);
+    overlay.addEventListener("pointercancel", stop);
     overlay.addEventListener("pointerleave", () => (this.hover = null));
     overlay.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    overlay.addEventListener(
+      "wheel",
+      (ev) => {
+        ev.preventDefault();
+        this.eventBus.emit(new ZoomEvent(ev.clientX, ev.clientY, ev.deltaY));
+      },
+      { passive: false },
+    );
     document.body.appendChild(overlay);
     this.overlay = overlay;
 
@@ -98,7 +134,7 @@ export class SecessionPaintController implements Controller {
     panel.style.cssText =
       "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:41;" +
       "background:rgba(17,24,39,.94);color:#fff;border-radius:10px;padding:10px 12px;" +
-      "font:14px sans-serif;width:min(420px,calc(100vw - 24px));box-shadow:0 6px 20px rgba(0,0,0,.5)";
+      "font:14px sans-serif;width:min(440px,calc(100vw - 24px));box-shadow:0 6px 20px rgba(0,0,0,.5)";
     const btn = (id: string, label: string) =>
       `<button data-id="${id}" style="min-height:34px;padding:4px 10px;border-radius:6px;border:1px solid #475569;background:#1f2937;color:#fff;cursor:pointer">${label}</button>`;
     panel.innerHTML = `
@@ -108,11 +144,17 @@ export class SecessionPaintController implements Controller {
         ${btn("erase", translateText("secession.erase"))}
         ${btn("move", translateText("secession.move_map"))}
       </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer">
+        <input data-id="across" type="checkbox" style="width:18px;height:18px">
+        ${translateText("secession.across_borders")}
+      </label>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px">
         ${translateText("secession.brush")}
         <input data-id="radius" type="range" min="1" max="40" value="${this.radius}" style="flex:1">
       </label>
+      <input data-id="name" type="text" maxlength="${MAX_NAME}" style="width:100%;margin-top:8px;padding:6px 8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px">
       <div data-id="count" style="margin-top:6px;color:#cbd5e1"></div>
+      <div style="margin-top:4px;color:#94a3b8;font-size:12px">${translateText("secession.hint")}</div>
       <div style="display:flex;gap:6px;margin-top:8px">
         <button data-id="ok" style="min-height:36px;padding:4px 12px;border-radius:6px;border:0;background:#16a34a;color:#fff;font-weight:700;cursor:pointer">${translateText("secession.confirm")}</button>
         ${btn("cancel", translateText("secession.cancel"))}
@@ -123,19 +165,38 @@ export class SecessionPaintController implements Controller {
       else if (id === "ok") this.confirm();
       else if (id === "cancel") this.close();
     });
+    // Typing a name must not reach the game's keyboard shortcuts.
+    panel.addEventListener("keydown", (ev) => ev.stopPropagation());
+    panel.addEventListener("keyup", (ev) => ev.stopPropagation());
     panel
       .querySelector<HTMLInputElement>('[data-id="radius"]')!
       .addEventListener("input", (ev) => {
         this.radius = Number((ev.target as HTMLInputElement).value);
       });
+    panel
+      .querySelector<HTMLInputElement>('[data-id="across"]')!
+      .addEventListener("change", (ev) => {
+        this.acrossBorders = (ev.target as HTMLInputElement).checked;
+        if (!this.acrossBorders) this.dropOtherCountries();
+        this.updateTitle();
+        this.updateCount();
+      });
+    const name = panel.querySelector<HTMLInputElement>('[data-id="name"]')!;
+    name.placeholder = translateText("secession.name_placeholder", {
+      name: this.parent!.displayName(),
+    });
     document.body.appendChild(panel);
     this.panel = panel;
-    const name = this.parent!.displayName();
-    panel.querySelector('[data-id="title"]')!.textContent = translateText(
-      "secession.title",
-      { name },
-    );
+    this.updateTitle();
     this.setTool("paint");
+  }
+
+  private updateTitle() {
+    if (this.panel === null || this.parent === null) return;
+    this.panel.querySelector('[data-id="title"]')!.textContent = this
+      .acrossBorders
+      ? translateText("secession.title_across")
+      : translateText("secession.title", { name: this.parent.displayName() });
   }
 
   private setTool(tool: Tool) {
@@ -152,6 +213,21 @@ export class SecessionPaintController implements Controller {
     });
   }
 
+  /** Whether the brush may take tile `t`. */
+  private paintable(t: TileRef): boolean {
+    if (!this.game.isLand(t)) return false;
+    const owner = this.game.owner(t);
+    if (!owner.isPlayer()) return false;
+    if (this.acrossBorders) return true;
+    return (owner as PlayerView).id() === this.parent?.id();
+  }
+
+  private dropOtherCountries() {
+    for (const t of this.selected) {
+      if (!this.paintable(t)) this.selected.delete(t);
+    }
+  }
+
   private brushAt(screenX: number, screenY: number) {
     this.brush(
       this.transformHandler.screenToWorldCoordinates(screenX, screenY),
@@ -159,8 +235,7 @@ export class SecessionPaintController implements Controller {
   }
 
   private brush(center: Cell) {
-    const parent = this.parent;
-    if (parent === null) return;
+    if (this.parent === null) return;
     const r = this.radius;
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
@@ -169,43 +244,46 @@ export class SecessionPaintController implements Controller {
         const y = center.y + dy;
         if (!this.game.isValidCoord(x, y)) continue;
         const t = this.game.ref(x, y);
-        const owner = this.game.owner(t);
-        if (!owner.isPlayer() || (owner as PlayerView).id() !== parent.id()) {
-          continue;
-        }
         if (this.tool === "erase") this.selected.delete(t);
-        else this.selected.add(t);
+        else if (this.paintable(t)) this.selected.add(t);
       }
     }
     this.updateCount();
   }
 
+  private currentTiles(): TileRef[] {
+    return [...this.selected].filter((t) => this.paintable(t));
+  }
+
   private updateCount() {
-    const parent = this.parent;
-    if (parent === null || this.panel === null) return;
-    const total = parent.numTilesOwned();
-    this.panel.querySelector('[data-id="count"]')!.textContent = translateText(
-      "secession.count",
-      { count: this.selected.size, total },
-    );
+    if (this.parent === null || this.panel === null) return;
+    const count = this.selected.size;
+    this.panel.querySelector('[data-id="count"]')!.textContent = this
+      .acrossBorders
+      ? translateText("secession.count_across", { count })
+      : translateText("secession.count", {
+          count,
+          total: this.parent.numTilesOwned(),
+        });
     const ok = this.panel.querySelector<HTMLButtonElement>('[data-id="ok"]')!;
-    const valid = this.selected.size >= MIN_TILES && this.selected.size < total;
+    const valid = count >= MIN_TILES;
     ok.disabled = !valid;
     ok.style.opacity = valid ? "1" : ".45";
   }
 
   private confirm() {
     const parent = this.parent;
-    if (parent === null) return;
-    // Tiles the parent lost while the player painted no longer count.
-    const tiles = [...this.selected].filter((t) => {
-      const o = this.game.owner(t);
-      return o.isPlayer() && (o as PlayerView).id() === parent.id();
-    });
-    if (tiles.length < MIN_TILES || tiles.length >= parent.numTilesOwned()) {
-      return;
-    }
-    this.eventBus.emit(new SendSecedeIntentEvent(parent, tiles));
+    if (parent === null || this.panel === null) return;
+    // Tiles that changed hands while the player painted no longer count.
+    const tiles = this.currentTiles();
+    if (tiles.length < MIN_TILES) return;
+    const name = this.panel
+      .querySelector<HTMLInputElement>('[data-id="name"]')!
+      .value.trim()
+      .slice(0, MAX_NAME);
+    this.eventBus.emit(
+      new SendSecedeIntentEvent(parent, tiles, name, this.acrossBorders),
+    );
     this.close();
   }
 
@@ -238,7 +316,7 @@ export class SecessionPaintController implements Controller {
       }
       ctx.fillRect(p.x, p.y, Math.ceil(s), Math.ceil(s));
     }
-    if (this.hover && this.tool !== "move") {
+    if (this.hover && this.tool !== "move" && !this.panning) {
       ctx.strokeStyle = this.tool === "paint" ? "#ffe066" : "#ffffff";
       ctx.lineWidth = 2;
       ctx.beginPath();

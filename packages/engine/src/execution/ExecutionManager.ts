@@ -124,6 +124,8 @@ export class Executor {
           player,
           intent.parent,
           intent.tiles,
+          intent.name ?? "",
+          intent.acrossBorders ?? false,
         );
       case "build_unit":
         return new ConstructionExecution(

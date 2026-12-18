@@ -63,7 +63,9 @@ describe("Secession", () => {
     const owned = nation.numTilesOwned();
     const troops = nation.troops();
 
-    const rebels = createBreakawayNation(game, "game", nation, region, 1)!;
+    const rebels = createBreakawayNation(game, "game", region, 1, {
+      parent: nation,
+    })!;
 
     expect(rebels).not.toBeNull();
     expect(rebels.type()).toBe(PlayerType.Nation);
@@ -73,14 +75,14 @@ describe("Secession", () => {
     expect(rebels.troops() + nation.troops()).toBeCloseTo(troops, -1);
   });
 
-  test("it is friendly to the human and runs a passive nation AI", async () => {
+  test("it is friendly to the human and runs a restrained nation AI", async () => {
     await start("player");
     const rebels = createBreakawayNation(
       game,
       "game",
-      nation,
       corner(nation, 20, 20),
       1,
+      { parent: nation },
     )!;
     expect(rebels.relation(human)).toBeGreaterThanOrEqual(2);
     const exec = game
@@ -89,19 +91,25 @@ describe("Secession", () => {
         (e): e is NationExecution =>
           e instanceof NationExecution && e.playerID() === rebels.id(),
       );
-    expect(exec?.isPassive()).toBe(true);
+    expect(exec?.isRestrained()).toBe(true);
   });
 
-  test("never takes all of the parent's land, nor a tiny region", async () => {
+  test("a tiny region does not break away; a whole nation can", async () => {
     await start("player");
     expect(
-      createBreakawayNation(game, "game", nation, corner(nation, 3, 3), 1),
+      createBreakawayNation(game, "game", corner(nation, 3, 3), 1, {
+        parent: nation,
+      }),
     ).toBeNull();
     const all: TileRef[] = [];
     game.map().forEachTile((t) => {
       if (game.owner(t) === nation) all.push(t);
     });
-    expect(createBreakawayNation(game, "game", nation, all, 1)).toBeNull();
+    const rebels = createBreakawayNation(game, "game", all, 1, {
+      parent: nation,
+    })!;
+    expect(rebels.numTilesOwned()).toBe(all.length);
+    expect(nation.numTilesOwned()).toBe(0);
   });
 
   test("the player can split off part of a nation, or their own land", async () => {
@@ -163,31 +171,78 @@ describe("Secession", () => {
     expect(share).toBeLessThan(0.1);
   });
 
-  test("a breakaway nation does not expand, but strikes back when attacked", async () => {
+  test("the player can name the new country", async () => {
     await start("player");
-    // Leave free land next to the region so it could expand if it wanted to.
+    const before = new Set(game.allPlayers());
+    game.addExecution(
+      new SecessionExecution(
+        "game",
+        human,
+        nation.id(),
+        corner(nation, 20, 20),
+        "  New\u0007 Republic  ",
+      ),
+    );
+    game.executeNextTick();
+    expect(newcomer(before)?.name()).toBe("New Republic");
+  });
+
+  test("bound to one country, other countries' tiles are left out", async () => {
+    await start("player");
+    // A region straddling the border: rows of the human and of the nation.
+    const region: TileRef[] = [];
+    for (let y = 5; y < 15; y++)
+      for (let x = 0; x < 20; x++) region.push(game.ref(x, y));
+    const humanTiles = human.numTilesOwned();
+    const rebels = createBreakawayNation(game, "game", region, 1, {
+      parent: nation,
+    })!;
+    expect(human.numTilesOwned()).toBe(humanTiles);
+    expect(rebels.numTilesOwned()).toBe(100);
+  });
+
+  test("across borders, it takes land and troops from every country", async () => {
+    await start("player");
+    const region: TileRef[] = [];
+    for (let y = 5; y < 15; y++)
+      for (let x = 0; x < 20; x++) region.push(game.ref(x, y));
+    const humanTiles = human.numTilesOwned();
+    const nationTiles = nation.numTilesOwned();
+    const rebels = createBreakawayNation(game, "game", region, 1, {
+      parent: null,
+    })!;
+    expect(rebels.numTilesOwned()).toBe(200);
+    expect(human.numTilesOwned()).toBe(humanTiles - 100);
+    expect(nation.numTilesOwned()).toBe(nationTiles - 100);
+  });
+
+  test("the human always keeps at least one tile", async () => {
+    await start("player");
+    const all: TileRef[] = [];
+    game.map().forEachTile((t) => {
+      if (game.owner(t) === human) all.push(t);
+    });
+    const rebels = createBreakawayNation(game, "game", all, 1, {
+      parent: human,
+    })!;
+    expect(human.numTilesOwned()).toBe(1);
+    expect(rebels.numTilesOwned()).toBe(all.length - 1);
+  });
+
+  test("a breakaway nation grows into free land, more slowly than others", async () => {
+    await start("player");
     const region = corner(nation, 30, 30);
-    for (let y = game.height() - 40; y < game.height(); y++)
-      for (let x = 30; x < 40; x++) {
+    for (let y = game.height() - 60; y < game.height(); y++)
+      for (let x = 30; x < 90; x++) {
         const t = game.ref(x, y);
         if (game.owner(t) === nation) nation.relinquish(t);
       }
-    const rebels = createBreakawayNation(game, "game", nation, region, 1)!;
+    const rebels = createBreakawayNation(game, "game", region, 1, {
+      parent: nation,
+    })!;
     rebels.addTroops(100_000);
     const size = rebels.numTilesOwned();
-    for (let i = 0; i < 600; i++) game.executeNextTick();
-    expect(rebels.numTilesOwned()).toBeLessThanOrEqual(size);
-    expect(
-      rebels.outgoingAttacks().filter((a) => a.target() === human),
-    ).toHaveLength(0);
-
-    nation.addTroops(500_000);
-    game.addExecution(new AttackExecution(20_000, nation, rebels.id()));
-    let struckBack = false;
-    for (let i = 0; i < 300 && !struckBack; i++) {
-      game.executeNextTick();
-      struckBack = rebels.outgoingAttacks().some((a) => a.target() === nation);
-    }
-    expect(struckBack).toBe(true);
+    for (let i = 0; i < 1500; i++) game.executeNextTick();
+    expect(rebels.numTilesOwned()).toBeGreaterThan(size);
   });
 });

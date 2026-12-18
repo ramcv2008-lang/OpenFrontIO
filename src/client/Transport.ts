@@ -195,6 +195,8 @@ export class SendSecedeIntentEvent implements GameEvent {
   constructor(
     public readonly parent: PlayerView,
     public readonly tiles: TileRef[],
+    public readonly name: string = "",
+    public readonly acrossBorders: boolean = false,
   ) {}
 }
 
@@ -1049,6 +1051,8 @@ export class Transport {
       type: "secede",
       parent: event.parent.id(),
       tiles: event.tiles,
+      name: event.name,
+      acrossBorders: event.acrossBorders,
     });
   }
 

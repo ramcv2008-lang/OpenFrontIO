@@ -4428,7 +4428,7 @@
   },
   "secession": {
     "menu": "New country",
-    "title": "New country from {name}: paint the part that breaks away",
+    "title": "New country from {name}",
     "paint": "Paint",
     "erase": "Erase",
     "move_map": "Move map",
@@ -4437,6 +4437,11 @@
     "confirm": "Declare independence",
     "cancel": "Cancel",
     "auto_setting": "New countries (automatic)",
-    "player_setting": "New countries (you choose)"
+    "player_setting": "New countries (you choose)",
+    "title_across": "New country from several countries",
+    "across_borders": "Paint across borders (take land from any countries)",
+    "count_across": "{count} tiles",
+    "name_placeholder": "Name (empty: Free {name})",
+    "hint": "Scroll to zoom. Drag with the right mouse button to move the map."
   }
 }

@@ -70,9 +70,10 @@ export class NationExecution implements Execution {
   constructor(
     private gameID: GameID,
     private nation: Nation, // Nation contains PlayerInfo with PlayerType.Nation
-    // A country that broke away mid-game: it never expands or starts wars,
-    // and only strikes back at whoever attacks it.
-    private passive = false,
+    // A country that broke away mid-game: it develops and expands like other
+    // nations, but attacks a third as often and never nukes. Between its own
+    // attacks it still strikes back at whoever attacks it.
+    private restrained = false,
   ) {
     this.random = new PseudoRandom(
       simpleHash(nation.playerInfo.id) + simpleHash(gameID),
@@ -220,14 +221,7 @@ export class NationExecution implements Execution {
 
     if (!this.behaviorsInitialized) {
       this.initializeBehaviors();
-      if (!this.passive) {
-        this.attackBehavior.forceSendAttack(this.mg.terraNullius());
-      }
-      return;
-    }
-
-    if (this.passive) {
-      this.passiveTick(ticks);
+      this.attackBehavior.forceSendAttack(this.mg.terraNullius());
       return;
     }
 
@@ -272,37 +266,17 @@ export class NationExecution implements Execution {
     this.updateRelationsFromEmbargos();
     this.allianceBehavior.handleAllianceRequests();
     this.allianceBehavior.handleAllianceExtensionRequests();
-    this.mirvBehavior.considerMIRV();
+    if (!this.restrained) this.mirvBehavior.considerMIRV();
     this.structureBehavior.handleStructures();
     this.warshipBehavior.maybeSpawnWarship();
     this.handleEmbargoesToHostileNations();
-    this.attackBehavior.maybeAttack();
-    this.warshipBehavior.counterWarshipInfestation();
-    this.nukeBehavior.maybeSendNuke();
-  }
-
-  // What a breakaway country does: trade, build, ally and defend, but never
-  // expand or start a war.
-  private passiveTick(ticks: number): void {
-    const player = this.player;
-    if (player === null) return;
-    if (ticks % this.attackRate !== this.attackTick) {
-      const offset = ticks % this.attackRate;
-      if (
-        offset ===
-        (this.attackTick + Math.floor(this.attackRate / 2)) % this.attackRate
-      ) {
-        this.structureBehavior.handleStructures();
-      }
-      return;
+    if (!this.restrained || this.random.chance(3)) {
+      this.attackBehavior.maybeAttack();
+    } else {
+      this.strikeBack();
     }
-    this.emojiBehavior.maybeSendCasualEmoji();
-    this.updateRelationsFromEmbargos();
-    this.allianceBehavior.handleAllianceRequests();
-    this.allianceBehavior.handleAllianceExtensionRequests();
-    this.structureBehavior.handleStructures();
-    this.handleEmbargoesToHostileNations();
-    this.strikeBack();
+    this.warshipBehavior.counterWarshipInfestation();
+    if (!this.restrained) this.nukeBehavior.maybeSendNuke();
   }
 
   private strikeBack(): void {
@@ -330,8 +304,8 @@ export class NationExecution implements Execution {
     }
   }
 
-  isPassive(): boolean {
-    return this.passive;
+  isRestrained(): boolean {
+    return this.restrained;
   }
 
   private initializeBehaviors(): void {
@@ -506,7 +480,7 @@ export class NationExecution implements Execution {
       expandRatio: this.expandRatio,
       embargoMalusApplied: [...this.embargoMalusApplied],
       spawnExecAdded: this.spawnExecAdded,
-      passive: this.passive,
+      restrained: this.restrained,
       behaviors: this.behaviorsInitialized
         ? {
             emoji: this.emojiBehavior.snapshot(w),
@@ -545,7 +519,7 @@ export class NationExecution implements Execution {
     this.expandRatio = s.expandRatio;
     this.embargoMalusApplied = new Set(s.embargoMalusApplied);
     this.spawnExecAdded = s.spawnExecAdded;
-    this.passive = s.passive ?? false;
+    this.restrained = s.restrained ?? s.passive ?? false;
     this.behaviorsInitialized = s.behaviors !== null;
     const b = s.behaviors;
     const player = this.player;
@@ -601,7 +575,9 @@ const NationStateSchema = z.object({
   expandRatio: zFinite(),
   embargoMalusApplied: z.array(z.string()),
   spawnExecAdded: z.boolean(),
+  // Older records of breakaway nations used "passive".
   passive: z.boolean().optional(),
+  restrained: z.boolean().optional(),
   behaviors: z
     .object({
       emoji: VersionedSchema,

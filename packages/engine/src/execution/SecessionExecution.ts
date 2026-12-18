@@ -31,8 +31,10 @@ export function secessionMode(mg: Game): SecessionMode {
   return mg.config().gameConfig().secessionMode ?? "off";
 }
 
-function nameFor(mg: Game, parent: Player): string {
-  const base = `Free ${parent.name()}`;
+/** Longest name a player can give a new country. */
+export const SECESSION_MAX_NAME = 32;
+
+function uniqueName(mg: Game, base: string): string {
   const taken = new Set(mg.allPlayers().map((p) => p.name()));
   if (!taken.has(base)) return base;
   for (let n = 2; ; n++) {
@@ -41,35 +43,97 @@ function nameFor(mg: Game, parent: Player): string {
   }
 }
 
+/** A player-given name, trimmed and stripped of control characters. */
+export function cleanCountryName(name: string | undefined): string {
+  let out = "";
+  for (const ch of name ?? "") {
+    const code = ch.codePointAt(0)!;
+    // Control characters go; any whitespace becomes a plain space.
+    if (code < 0x20 || code === 0x7f) continue;
+    out += /\s/.test(ch) ? " " : ch;
+  }
+  return out.replace(/ +/g, " ").trim().slice(0, SECESSION_MAX_NAME);
+}
+
+export interface BreakawayOptions {
+  /** Only tiles of this player may break away; null takes any country's. */
+  parent: Player | null;
+  /** The new country's name; "Free <largest parent>" when empty. */
+  name?: string;
+}
+
 /**
- * Turns `region` (tiles of `parent`) into a new nation. The new nation is
- * friendly to every human player and never expands on its own: it only
- * strikes back at whoever attacks it. Returns null when the region is too
- * small, or would take all of the parent's land.
+ * Turns `region` into a new nation. With a parent, only that player's tiles
+ * count; without one, the tiles of every country under the region do
+ * (never free land). Each country gives up troops in proportion to the
+ * land it loses. A human never loses all of their land this way.
+ *
+ * The new nation is friendly to every human player. It runs a restrained
+ * nation AI: it builds, grows and fights like other nations, only less
+ * often, and never nukes.
+ *
+ * Returns null when fewer than SECESSION_MIN_TILES tiles qualify.
  */
 export function createBreakawayNation(
   mg: Game,
   gameID: GameID,
-  parent: Player,
   region: TileRef[],
   seed: number,
+  options: BreakawayOptions,
 ): Player | null {
-  const tiles = [...new Set(region)].filter(
-    (t) => mg.isLand(t) && mg.owner(t) === parent,
-  );
-  const owned = parent.numTilesOwned();
-  if (tiles.length < SECESSION_MIN_TILES || tiles.length >= owned) return null;
+  const byOwner = new Map<Player, TileRef[]>();
+  for (const t of new Set(region)) {
+    if (!mg.isLand(t)) continue;
+    const o = mg.owner(t);
+    if (!o.isPlayer()) continue;
+    const owner = o as Player;
+    if (options.parent !== null && owner !== options.parent) continue;
+    if (!owner.isAlive()) continue;
+    let list = byOwner.get(owner);
+    if (list === undefined) byOwner.set(owner, (list = []));
+    list.push(t);
+  }
+  // A human always keeps at least one tile, so the game never ends this way.
+  for (const [owner, list] of byOwner) {
+    if (
+      owner.type() === PlayerType.Human &&
+      list.length >= owner.numTilesOwned()
+    ) {
+      list.length = Math.max(0, owner.numTilesOwned() - 1);
+      if (list.length === 0) byOwner.delete(owner);
+    }
+  }
+  let total = 0;
+  for (const list of byOwner.values()) total += list.length;
+  if (total < SECESSION_MIN_TILES) return null;
+
+  let biggest: Player | null = null;
+  for (const [owner, list] of byOwner) {
+    if (biggest === null || list.length > byOwner.get(biggest)!.length) {
+      biggest = owner;
+    }
+  }
+  const given = cleanCountryName(options.name);
+  const name = uniqueName(mg, given !== "" ? given : `Free ${biggest!.name()}`);
 
   const random = new PseudoRandom(seed);
   let id = random.nextID();
   while (mg.hasPlayer(id)) id = random.nextID();
-  const info = new PlayerInfo(nameFor(mg, parent), PlayerType.Nation, null, id);
+  const info = new PlayerInfo(name, PlayerType.Nation, null, id);
   const nation = mg.addNation(info, null);
-  for (const tile of tiles) nation.conquer(tile);
-  nation.setSpawnTile(tiles[0]);
 
-  const troops = Math.floor((parent.troops() * tiles.length) / owned);
-  parent.removeTroops(troops);
+  let troops = 0;
+  let spawn: TileRef | null = null;
+  for (const [owner, list] of byOwner) {
+    const share = Math.floor(
+      (owner.troops() * list.length) / Math.max(1, owner.numTilesOwned()),
+    );
+    owner.removeTroops(share);
+    troops += share;
+    for (const tile of list) nation.conquer(tile);
+    spawn ??= list[0];
+  }
+  nation.setSpawnTile(spawn!);
   nation.setTroops(troops);
 
   for (const p of mg.allPlayers()) {
@@ -77,9 +141,11 @@ export function createBreakawayNation(
       nation.updateRelation(p, 100);
     }
   }
-  if (parent.type() !== PlayerType.Human) {
-    nation.updateRelation(parent, -50);
-    parent.updateRelation(nation, -50);
+  for (const owner of byOwner.keys()) {
+    if (owner.type() !== PlayerType.Human && owner.isAlive()) {
+      nation.updateRelation(owner, -50);
+      owner.updateRelation(nation, -50);
+    }
   }
 
   mg.addExecution(new PlayerExecution(nation));
@@ -89,9 +155,9 @@ export function createBreakawayNation(
 }
 
 /**
- * The player's choice: `tiles` of `parentID` (any nation, or the player's
- * own land) become a new country. Only when the game's secession mode lets
- * the player decide.
+ * The player's choice: tiles become a new country. With `acrossBorders`
+ * they may belong to any countries; otherwise only `parentID`'s count.
+ * Only when the game's secession mode lets the player decide.
  */
 export class SecessionExecution implements Execution {
   private active = true;
@@ -101,6 +167,8 @@ export class SecessionExecution implements Execution {
     private player: Player,
     private parentID: PlayerID,
     private tiles: TileRef[],
+    private name = "",
+    private acrossBorders = false,
   ) {}
 
   init(mg: Game, ticks: number): void {
@@ -110,15 +178,19 @@ export class SecessionExecution implements Execution {
       console.warn("secede intent in a game that does not allow it");
       return;
     }
-    if (!this.player.isAlive() || !mg.hasPlayer(this.parentID)) return;
-    const parent = mg.player(this.parentID);
-    if (!parent.isAlive() || parent.type() === PlayerType.Bot) return;
+    if (!this.player.isAlive()) return;
+    let parent: Player | null = null;
+    if (!this.acrossBorders) {
+      if (!mg.hasPlayer(this.parentID)) return;
+      parent = mg.player(this.parentID);
+      if (!parent.isAlive()) return;
+    }
     createBreakawayNation(
       mg,
       this.gameID,
-      parent,
       this.tiles,
-      ticks * 7919 + parent.smallID(),
+      ticks * 7919 + this.player.smallID(),
+      { parent, name: this.name },
     );
   }
 
@@ -139,6 +211,8 @@ export class SecessionExecution implements Execution {
       player: w.player(this.player),
       parentID: this.parentID,
       tiles: this.tiles,
+      name: this.name,
+      acrossBorders: this.acrossBorders,
     });
   }
 
@@ -148,6 +222,8 @@ export class SecessionExecution implements Execution {
     this.player = r.player(s.player);
     this.parentID = s.parentID;
     this.tiles = s.tiles;
+    this.name = s.name ?? "";
+    this.acrossBorders = s.acrossBorders ?? false;
   }
 }
 
@@ -157,6 +233,8 @@ const SecessionStateSchema = z.object({
   player: zPlayerRef(),
   parentID: z.string(),
   tiles: z.array(zInt()),
+  name: z.string().optional(),
+  acrossBorders: z.boolean().optional(),
 });
 type SecessionState = z.infer<typeof SecessionStateSchema>;
 
@@ -239,9 +317,9 @@ export class AutoSecessionExecution implements Execution {
     return createBreakawayNation(
       this.mg,
       this.gameID,
-      parent,
       region,
       ticks * 7919 + parent.smallID(),
+      { parent },
     );
   }
 

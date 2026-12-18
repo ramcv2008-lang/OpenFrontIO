@@ -513,6 +513,10 @@ export const SecedeIntentSchema = z.object({
   type: z.literal("secede"),
   parent: MappedID,
   tiles: z.array(zb.uint()).max(500_000),
+  // The new country's name; empty for "Free <parent>".
+  name: z.string().max(64).optional(),
+  // Tiles of any countries break away, not only the parent's.
+  acrossBorders: z.boolean().optional(),
 });
 
 export const EmbargoAllIntentSchema = z.object({
