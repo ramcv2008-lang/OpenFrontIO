@@ -8,6 +8,7 @@ import { EventBus } from "@openfront/shared/EventBus";
 import {
   createPartialGameRecord,
   decompressGameRecord,
+  appliedWhilePaused,
   keptWhilePaused,
   replacer,
 } from "@openfront/shared/SharedUtil";
@@ -205,6 +206,18 @@ export class LocalServer {
           this.intents.push(stampedIntent);
           this.endTurn();
         }
+        return;
+      }
+      if (
+        !this.lobbyConfig.gameRecord &&
+        this.paused &&
+        appliedWhilePaused(stampedIntent)
+      ) {
+        // One turn runs the edit, then the game stays paused.
+        this.intents.push(stampedIntent);
+        this.paused = false;
+        this.endTurn();
+        this.paused = true;
         return;
       }
       // Replays take no intents, and a pause drops all but the ones kept for

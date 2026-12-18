@@ -6,6 +6,7 @@ import { BreakAllianceExecutionSnapshot } from "../execution/alliance/BreakAllia
 import { AttackExecutionSnapshot } from "../execution/AttackExecution";
 import { BoatRetreatExecutionSnapshot } from "../execution/BoatRetreatExecution";
 import { CityExecutionSnapshot } from "../execution/CityExecution";
+import { ClearStructuresExecutionSnapshot } from "../execution/ClearStructuresExecution";
 import { ConstructionExecutionSnapshot } from "../execution/ConstructionExecution";
 import { CrowdControlExecutionSnapshot } from "../execution/CrowdControlExecution";
 import { DefensePostExecutionSnapshot } from "../execution/DefensePostExecution";
@@ -71,6 +72,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   AutoSecessionExecutionSnapshot,
   SecessionExecutionSnapshot,
   TerraformExecutionSnapshot,
+  ClearStructuresExecutionSnapshot,
   DefensePostExecutionSnapshot,
   DeleteUnitExecutionSnapshot,
   DonateGoldExecutionSnapshot,

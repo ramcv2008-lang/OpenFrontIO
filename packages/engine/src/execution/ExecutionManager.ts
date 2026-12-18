@@ -13,6 +13,7 @@ import { AllianceRequestExecution } from "./alliance/AllianceRequestExecution";
 import { BreakAllianceExecution } from "./alliance/BreakAllianceExecution";
 import { AttackExecution } from "./AttackExecution";
 import { BoatRetreatExecution } from "./BoatRetreatExecution";
+import { ClearStructuresExecution } from "./ClearStructuresExecution";
 import { ConstructionExecution } from "./ConstructionExecution";
 import { CrowdControlExecution } from "./CrowdControlExecution";
 import { DeleteUnitExecution } from "./DeleteUnitExecution";
@@ -32,9 +33,9 @@ import {
   AutoSecessionExecution,
   SecessionExecution,
 } from "./SecessionExecution";
-import { TerraformExecution } from "./TerraformExecution";
 import { SpawnExecution } from "./SpawnExecution";
 import { TargetPlayerExecution } from "./TargetPlayerExecution";
+import { TerraformExecution } from "./TerraformExecution";
 import { TransportShipExecution } from "./TransportShipExecution";
 import { TribeSpawner } from "./TribeSpawner";
 import { UpgradeStructureExecution } from "./UpgradeStructureExecution";
@@ -128,6 +129,8 @@ export class Executor {
           intent.name ?? "",
           intent.acrossBorders ?? false,
         );
+      case "clear_structures":
+        return new ClearStructuresExecution(player, intent.outline);
       case "terraform":
         return new TerraformExecution(player, intent.tiles, intent.terrain);
       case "build_unit":

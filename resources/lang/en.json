@@ -4429,7 +4429,7 @@
   "secession": {
     "menu": "New country",
     "title": "New country from {name}",
-    "paint": "Paint",
+    "paint": "Brush",
     "erase": "Erase",
     "move_map": "Move map",
     "brush": "Brush",
@@ -4442,7 +4442,10 @@
     "across_borders": "Paint across borders (take land from any countries)",
     "count_across": "{count} tiles",
     "name_placeholder": "Name (empty: Free {name})",
-    "hint": "Scroll to zoom. Drag with the right mouse button to move the map."
+    "hint": "The game is paused. Scroll to zoom. Drag with the right mouse button to move the map.",
+    "outline": "Outline",
+    "clear": "Clear",
+    "outline_hint": "Draw a loop around the land with the left mouse button. Everything inside is added. Scroll to zoom, right drag to move the map."
   },
   "terraform": {
     "menu": "Terraform",
@@ -4451,8 +4454,15 @@
     "plains": "Plains",
     "highland": "Hills",
     "mountain": "Mountains",
-    "hint": "Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
+    "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
     "done": "Done",
-    "setting": "Terraforming"
+    "setting": "Terraforming and removing buildings"
+  },
+  "clear_structures": {
+    "menu": "Remove buildings",
+    "title": "Remove buildings: draw a loop around them",
+    "draw": "Draw",
+    "hint": "The game is paused. Draw a loop with the left mouse button; letting go removes every building inside, whoever owns it. Scroll zooms, right drag moves the map.",
+    "done": "Buildings inside the loop were removed."
   }
 }

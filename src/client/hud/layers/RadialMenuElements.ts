@@ -28,6 +28,7 @@ import { PlayerPanel } from "./PlayerPanel";
 import { TooltipItem } from "./RadialMenu";
 
 import { EventBus } from "@openfront/shared/EventBus";
+import { StartClearStructuresEvent } from "../../controllers/ClearStructuresController";
 import { StartSecessionPaintEvent } from "../../controllers/SecessionPaintController";
 import { StartTerraformEvent } from "../../controllers/TerraformController";
 import {
@@ -113,6 +114,7 @@ export const COLORS = {
   embargo: "#7c3aed",
   secede: "#0d9488",
   terraform: "#a16207",
+  clearStructures: "#b91c1c",
   tooltip: {
     cost: "#f59e0b",
     count: "#94a3b8",
@@ -249,6 +251,19 @@ const terraformElement: MenuElement = {
   fontSize: "11px",
   action: (params: MenuElementParams) => {
     params.eventBus.emit(new StartTerraformEvent(params.tile));
+    params.closeMenu();
+  },
+};
+
+const clearStructuresElement: MenuElement = {
+  id: "clear_structures",
+  name: "clear_structures",
+  disabled: () => false,
+  color: COLORS.clearStructures,
+  text: translateText("clear_structures.menu"),
+  fontSize: "11px",
+  action: (params: MenuElementParams) => {
+    params.eventBus.emit(new StartClearStructuresEvent());
     params.closeMenu();
   },
 };
@@ -875,7 +890,9 @@ export const rootMenuElement: MenuElement = {
     ];
 
     if (canSecede(params)) menuItems.push(secedeElement);
-    if (canTerraform(params)) menuItems.push(terraformElement);
+    if (canTerraform(params)) {
+      menuItems.push(terraformElement, clearStructuresElement);
+    }
 
     return menuItems.filter((item): item is MenuElement => item !== null);
   },

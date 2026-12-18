@@ -4,6 +4,7 @@ import {
   TerrainType,
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
+import { ClearStructuresExecution } from "@openfront/engine/execution/ClearStructuresExecution";
 import {
   TerraformExecution,
   TerraformTerrain,
@@ -98,5 +99,30 @@ describe("Terraform", () => {
     expect(game.isLand(sea)).toBe(false);
     expect(game.isLand(game.ref(12, 11))).toBe(true);
     expect(nation.units(UnitType.Warship)).toHaveLength(1);
+  });
+
+  test("removes every building inside a drawn outline, and only those", async () => {
+    await start(true);
+    human.buildUnit(UnitType.City, game.ref(2, 2), {});
+    nation.buildUnit(UnitType.DefensePost, game.ref(3, 10), {});
+    human.buildUnit(UnitType.City, game.ref(6, 6), {});
+    // A loop around x 1-4, y 1-12.
+    const outline = [1, 1, 5, 1, 5, 13, 1, 13];
+    game.addExecution(new ClearStructuresExecution(human, outline));
+    game.executeNextTick();
+    expect(human.units(UnitType.City).map((u) => u.tile())).toEqual([
+      game.ref(6, 6),
+    ]);
+    expect(nation.units(UnitType.DefensePost)).toHaveLength(0);
+  });
+
+  test("removes nothing when the game does not allow it", async () => {
+    await start(false);
+    human.buildUnit(UnitType.City, game.ref(2, 2), {});
+    game.addExecution(
+      new ClearStructuresExecution(human, [0, 0, 8, 0, 8, 8, 0, 8]),
+    );
+    game.executeNextTick();
+    expect(human.units(UnitType.City)).toHaveLength(1);
   });
 });

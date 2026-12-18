@@ -198,13 +198,14 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
       // alive at a tick boundary. BasicExecutions.test.ts covers it directly.
       // CrowdControl needs a crowdControl game; CrowdControlExecution.test.ts.
       // Secession and AutoSecession need a secessionMode game; Secession.test.ts.
-      // Terraform needs a terraforming game; Terraform.test.ts.
+      // Terraform and ClearStructures need a terraforming game; Terraform.test.ts.
       const neverStored = new Set([
         "Pause",
         "CrowdControl",
         "Secession",
         "AutoSecession",
         "Terraform",
+        "ClearStructures",
       ]);
       const missing = EXECUTION_SNAPSHOT_TYPES.map((t) => t.name).filter(
         (name) => !reference.execTypes.has(name) && !neverStored.has(name),

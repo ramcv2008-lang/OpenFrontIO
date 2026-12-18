@@ -332,3 +332,16 @@ export function sanitizeLobbyLabel(raw: string): string {
 export function keptWhilePaused(intent: Intent): boolean {
   return intent.type === "crowd_control";
 }
+
+/**
+ * Map edits the player makes with the game paused (terraforming, a new
+ * country, removing buildings): singleplayer runs them in a turn of their
+ * own and stays paused, so the player sees each edit at once.
+ */
+export function appliedWhilePaused(intent: Intent): boolean {
+  return (
+    intent.type === "terraform" ||
+    intent.type === "secede" ||
+    intent.type === "clear_structures"
+  );
+}

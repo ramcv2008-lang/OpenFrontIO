@@ -44,6 +44,7 @@ export type Intent =
   | EmbargoAllIntent
   | SecedeIntent
   | TerraformIntent
+  | ClearStructuresIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -61,6 +62,7 @@ export type BoatAttackIntent = z.infer<typeof BoatAttackIntentSchema>;
 export type EmbargoAllIntent = z.infer<typeof EmbargoAllIntentSchema>;
 export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
 export type TerraformIntent = z.infer<typeof TerraformIntentSchema>;
+export type ClearStructuresIntent = z.infer<typeof ClearStructuresIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
 export type AllianceRejectIntent = z.infer<typeof AllianceRejectIntentSchema>;
@@ -531,6 +533,13 @@ export const TerraformIntentSchema = z.object({
   terrain: z.enum(["water", "plains", "highland", "mountain"]),
 });
 
+// Removes every building inside an outline the player drew: tile
+// coordinates [x0, y0, x1, y1, ...]. Only when the game allows terraforming.
+export const ClearStructuresIntentSchema = z.object({
+  type: z.literal("clear_structures"),
+  outline: z.array(zb.uint()).max(40_000),
+});
+
 export const EmbargoAllIntentSchema = z.object({
   type: z.literal("embargo_all"),
   action: z.union([z.literal("start"), z.literal("stop")]),
@@ -772,6 +781,7 @@ export const IntentSchema = z.compile(
     MoveWarshipIntentSchema,
     SecedeIntentSchema,
     TerraformIntentSchema,
+    ClearStructuresIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,
