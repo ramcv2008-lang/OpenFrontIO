@@ -16,6 +16,7 @@ import { Config } from "@openfront/engine-lib/configuration/Config";
 import { renderNumber } from "@openfront/engine-lib/Format";
 import { findClosestBy } from "@openfront/engine-lib/Util";
 import { assetUrl } from "@openfront/shared/AssetUrls";
+import { StartInvasionPathEvent } from "../../controllers/InvasionPathController";
 import { UIState } from "../../UIState";
 import { translateText } from "../../Utils";
 import { GameView, PlayerView } from "../../view";
@@ -779,6 +780,35 @@ export const centerButtonElement: CenterButtonElement = {
   },
 };
 
+const planInvasionElement: MenuElement = {
+  id: "plan_invasion",
+  name: "plan_invasion",
+  disabled: (params: MenuElementParams) => !params.playerActions?.canAttack,
+  color: "#b45309",
+  text: translateText("invasion.menu"),
+  fontSize: "11px",
+  action: (params: MenuElementParams) => {
+    const owner = params.game.owner(params.tile);
+    if (owner.isPlayer()) {
+      params.eventBus.emit(
+        new StartInvasionPathEvent(owner as PlayerView, params.tile),
+      );
+    }
+    params.closeMenu();
+  },
+};
+
+function canPlanInvasion(params: MenuElementParams): boolean {
+  if (params.game.inSpawnPhase()) return false;
+  const owner = params.game.owner(params.tile);
+  return (
+    owner.isPlayer() &&
+    (owner as PlayerView).id() !== params.myPlayer.id() &&
+    !isFriendlyTarget(params) &&
+    params.playerActions?.canAttack === true
+  );
+}
+
 export const rootMenuElement: MenuElement = {
   id: "root",
   name: "root",
@@ -820,6 +850,9 @@ export const rootMenuElement: MenuElement = {
               : attackMenuElement,
           ]),
     ];
+    if (!isOwnTerritory && canPlanInvasion(params)) {
+      menuItems.push(planInvasionElement);
+    }
 
     return menuItems.filter((item): item is MenuElement => item !== null);
   },

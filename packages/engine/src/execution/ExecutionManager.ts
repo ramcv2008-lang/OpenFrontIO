@@ -80,6 +80,10 @@ export class Executor {
           player,
           intent.targetID,
           null,
+          true,
+          intent.path !== undefined && intent.pathWidth !== undefined
+            ? { path: intent.path, width: intent.pathWidth }
+            : null,
         );
       }
       case "cancel_attack":

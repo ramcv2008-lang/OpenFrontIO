@@ -4486,5 +4486,15 @@
     "hint": "The building belongs to the country whose land it is on. Clicking next to one of its buildings of the same kind raises that building's level. Scroll zooms, right drag moves the map.",
     "no_owner": "Nobody owns that land, so nothing was built there.",
     "placed": "Built for {name}."
+  },
+  "invasion": {
+    "menu": "Plan invasion",
+    "title": "Invasion of {name}: draw the main path",
+    "draw": "Draw path",
+    "width_unit": "tiles wide",
+    "troops": "Troops sent: {troops} (your attack share)",
+    "hint": "The game is paused. Draw from your border into their land. The attack still moves on its whole front, but takes the land along the path first. Drawing again replaces the path. Scroll zooms, right drag moves the map.",
+    "launch": "Launch invasion",
+    "width": "Path width"
   }
 }

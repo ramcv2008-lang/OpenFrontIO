@@ -6,6 +6,7 @@ import { BuildPreviewController } from "../controllers/BuildPreviewController";
 import { ClearStructuresController } from "../controllers/ClearStructuresController";
 import { CreativeModeController } from "../controllers/CreativeModeController";
 import { HoverHighlightController } from "../controllers/HoverHighlightController";
+import { InvasionPathController } from "../controllers/InvasionPathController";
 import { LiveStatsController } from "../controllers/LiveStatsController";
 import { MapLayerController } from "../controllers/MapLayerController";
 import { SecessionPaintController } from "../controllers/SecessionPaintController";
@@ -348,6 +349,7 @@ export function createRenderer(
     new ClearStructuresController(game, eventBus, transformHandler),
     new UniversalBuildController(game, eventBus, transformHandler),
     new CreativeModeController(eventBus),
+    new InvasionPathController(game, eventBus, transformHandler, uiState),
     new BuildPreviewController(
       game,
       eventBus,

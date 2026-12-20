@@ -464,6 +464,10 @@ export const AttackIntentSchema = z.object({
   type: z.literal("attack"),
   targetID: MappedID.nullable(),
   troops: zb.float({ min: 0 }).nullable(),
+  // A chosen path of invasion, taken first: tile coordinates
+  // [x0, y0, x1, y1, ...], and the corridor's width in tiles.
+  path: z.array(zb.uint()).max(400).optional(),
+  pathWidth: zb.uint({ min: 1, max: 200 }).optional(),
 });
 
 export const SpawnIntentSchema = z.object({

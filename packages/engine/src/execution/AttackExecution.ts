@@ -65,7 +65,10 @@ export class AttackExecution implements Execution {
     private _targetID: PlayerID | null,
     private sourceTile: TileRef | null = null,
     private removeTroops: boolean = true,
-  ) {}
+    private focus: AttackFocus | null = null,
+  ) {
+    this.focus = validFocus(focus);
+  }
 
   public targetID(): PlayerID | null {
     return this._targetID;
@@ -466,9 +469,20 @@ export class AttackExecution implements Execution {
           break;
       }
 
-      const priority =
+      let priority =
         (this.random.nextInt(0, 7) + 10) * (1 - numOwnedByMe * 0.5 + mag / 2) +
         tickNow;
+      if (this.focus !== null) {
+        // The player's chosen path of invasion: tiles along it are taken
+        // first, the rest of the front later.
+        priority += onFocusPath(
+          this.focus,
+          this.map.x(neighbor),
+          this.map.y(neighbor),
+        )
+          ? -FOCUS_LEAD
+          : FOCUS_LAG;
+      }
 
       this.toConquer.enqueue(neighbor, priority);
     }
@@ -538,6 +552,7 @@ export class AttackExecution implements Execution {
       targetID: this._targetID,
       sourceTile: this.sourceTile,
       removeTroops: this.removeTroops,
+      focus: this.focus,
     });
   }
 
@@ -578,6 +593,7 @@ export class AttackExecution implements Execution {
     this._targetID = s.targetID;
     this.sourceTile = s.sourceTile;
     this.removeTroops = s.removeTroops;
+    this.focus = validFocus(s.focus ?? null);
   }
 }
 
@@ -602,6 +618,10 @@ const AttackExecutionStateSchema = z.object({
   targetID: z.string().nullable(),
   sourceTile: zTile().nullable(),
   removeTroops: z.boolean(),
+  focus: z
+    .object({ path: z.array(zInt()), width: zFinite() })
+    .nullable()
+    .optional(),
 });
 type AttackExecutionState = z.infer<typeof AttackExecutionStateSchema>;
 
@@ -611,3 +631,57 @@ export const AttackExecutionSnapshot = execSnapshotType({
   schema: AttackExecutionStateSchema,
   cls: () => AttackExecution,
 });
+
+/**
+ * The player's chosen path of invasion: a line of tile coordinates
+ * `[x0, y0, x1, y1, ...]` and the width of the corridor around it, in
+ * tiles. The attack still advances on its whole front, but takes the tiles
+ * in the corridor first.
+ */
+export interface AttackFocus {
+  path: number[];
+  width: number;
+}
+
+/** The most points a path keeps. */
+export const MAX_FOCUS_POINTS = 200;
+// How many ticks ahead of the rest of the front corridor tiles are taken,
+// and how far behind the rest falls.
+const FOCUS_LEAD = 30;
+const FOCUS_LAG = 30;
+
+function validFocus(focus: AttackFocus | null): AttackFocus | null {
+  if (focus === null || focus.path.length < 2) return null;
+  const path = focus.path.slice(0, MAX_FOCUS_POINTS * 2);
+  if (path.length % 2 === 1) path.pop();
+  const width = Math.max(1, Math.min(200, Math.floor(focus.width)));
+  return { path, width };
+}
+
+/** Whether tile (x, y) lies in the corridor around the focus path. */
+export function onFocusPath(focus: AttackFocus, x: number, y: number): boolean {
+  const half = focus.width / 2;
+  const limit = half * half;
+  const p = focus.path;
+  if (p.length === 2) {
+    const dx = x - p[0];
+    const dy = y - p[1];
+    return dx * dx + dy * dy <= limit;
+  }
+  for (let i = 0; i + 3 < p.length; i += 2) {
+    const ax = p[i];
+    const ay = p[i + 1];
+    const bx = p[i + 2];
+    const by = p[i + 3];
+    const vx = bx - ax;
+    const vy = by - ay;
+    const len = vx * vx + vy * vy;
+    let t = len === 0 ? 0 : ((x - ax) * vx + (y - ay) * vy) / len;
+    if (t < 0) t = 0;
+    else if (t > 1) t = 1;
+    const dx = x - (ax + t * vx);
+    const dy = y - (ay + t * vy);
+    if (dx * dx + dy * dy <= limit) return true;
+  }
+  return false;
+}

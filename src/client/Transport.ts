@@ -117,6 +117,9 @@ export class SendAttackIntentEvent implements GameEvent {
   constructor(
     public readonly targetID: PlayerID | null,
     public readonly troops: number,
+    // A chosen path of invasion [x0, y0, ...] and its width in tiles.
+    public readonly path: number[] | null = null,
+    public readonly pathWidth: number = 0,
   ) {}
 }
 
@@ -1010,6 +1013,9 @@ export class Transport {
       type: "attack",
       targetID: event.targetID,
       troops: event.troops,
+      ...(event.path !== null && event.path.length >= 2
+        ? { path: event.path, pathWidth: event.pathWidth }
+        : {}),
     });
   }
 
