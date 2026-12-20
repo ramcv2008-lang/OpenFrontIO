@@ -17,7 +17,7 @@ import {
   STRUCTURE_TYPES,
   UT_CITY,
   UT_DEFENSE_POST,
-  UT_MILITARY_BASE,
+  UT_GARRISON,
   UT_FACTORY,
   UT_MISSILE_SILO,
   UT_PORT,
@@ -170,9 +170,9 @@ export class StructureLevelPass {
       );
       if (col >= 0) this.typeToAtlasCol.set(header.unitTypes[i], col);
     }
-    // Military bases have no icon of their own: they reuse the post's.
+    // Garrisons put their level label where the post does.
     this.typeToAtlasCol.set(
-      UT_MILITARY_BASE,
+      UT_GARRISON,
       STRUCTURE_ORDER.indexOf(UT_DEFENSE_POST),
     );
 

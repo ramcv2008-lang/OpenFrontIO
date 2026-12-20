@@ -33,6 +33,11 @@ import {
   racesLeader,
 } from "./NationUtils";
 
+/** How many times a human ally's troops a new country needs to betray it. */
+export const FRIENDLY_BETRAY_STRENGTH = 5;
+/** Once that strong, a new country betrays on one check in this many. */
+export const FRIENDLY_BETRAY_ODDS = 40;
+
 export class NationAllianceBehavior {
   /**
    * A country that broke away mid-game: it always accepts, offers and renews
@@ -489,7 +494,18 @@ export class NationAllianceBehavior {
     borderingEnemies: Player[],
   ): boolean {
     if (!this.player.isAlliedWith(otherPlayer)) return false;
-    if (this.alwaysAllies(otherPlayer)) return false;
+    if (this.alwaysAllies(otherPlayer)) {
+      // A new country rarely turns on a human ally: only when it has grown
+      // far stronger, and even then only now and then.
+      if (
+        otherPlayer.troops() * FRIENDLY_BETRAY_STRENGTH >
+        this.player.troops()
+      )
+        return false;
+      if (!this.random.chance(FRIENDLY_BETRAY_ODDS)) return false;
+      this.betray(otherPlayer);
+      return true;
+    }
 
     const { difficulty } = this.game.config().gameConfig();
 

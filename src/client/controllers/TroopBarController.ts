@@ -28,7 +28,7 @@ export function troopShares(split: TroopSplit): TroopSplit {
 
 /**
  * A tall bar on the left showing all of the player's troops: green in
- * military bases, blue free to use, red out in attacks and boats.
+ * garrisons, blue free to use, red out in attacks and boats.
  */
 export class TroopBarController implements Controller {
   private root: HTMLDivElement | null = null;
@@ -50,7 +50,7 @@ export class TroopBarController implements Controller {
       return;
     }
     const split: TroopSplit = { bases: 0, free: me.troops(), fighting: 0 };
-    for (const base of me.units(UnitType.MilitaryBase)) {
+    for (const base of me.units(UnitType.Garrison)) {
       split.bases += base.troops();
     }
     for (const attack of me.outgoingAttacks()) split.fighting += attack.troops;

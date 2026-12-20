@@ -220,7 +220,7 @@ export enum UnitType {
   MIRVWarhead = "MIRV Warhead",
   Train = "Train",
   Factory = "Factory",
-  MilitaryBase = "Military Base",
+  Garrison = "Garrison",
 }
 
 export enum TrainType {
@@ -250,7 +250,7 @@ export const Structures = unitTypeGroup([
   UnitType.MissileSilo,
   UnitType.Port,
   UnitType.Factory,
-  UnitType.MilitaryBase,
+  UnitType.Garrison,
 ] as const);
 
 export const BuildMenus = unitTypeGroup([

@@ -19,8 +19,8 @@ import { EmbargoAllExecutionSnapshot } from "../execution/EmbargoAllExecution";
 import { EmbargoExecutionSnapshot } from "../execution/EmbargoExecution";
 import { EmojiExecutionSnapshot } from "../execution/EmojiExecution";
 import { FactoryExecutionSnapshot } from "../execution/FactoryExecution";
+import { GarrisonExecutionSnapshot } from "../execution/GarrisonExecution";
 import { MarkDisconnectedExecutionSnapshot } from "../execution/MarkDisconnectedExecution";
-import { MilitaryBaseExecutionSnapshot } from "../execution/MilitaryBaseExecution";
 import { MirvExecutionSnapshot } from "../execution/MIRVExecution";
 import { MissileSiloExecutionSnapshot } from "../execution/MissileSiloExecution";
 import { MoveWarshipExecutionSnapshot } from "../execution/MoveWarshipExecution";
@@ -77,7 +77,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   ClearStructuresExecutionSnapshot,
   CreativeBuildExecutionSnapshot,
   DefensePostExecutionSnapshot,
-  MilitaryBaseExecutionSnapshot,
+  GarrisonExecutionSnapshot,
   DeleteUnitExecutionSnapshot,
   DonateGoldExecutionSnapshot,
   DonateTroopsExecutionSnapshot,

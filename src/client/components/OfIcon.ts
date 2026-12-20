@@ -52,6 +52,7 @@ export const OF_ICONS = {
   "donate-gold": { file: "DonateGoldIconWhite.svg" },
   report: { file: "SirenIconWhite.svg" },
   shield: { file: "ShieldIconWhite.svg" },
+  garrison: { file: "GarrisonIconWhite.svg" },
   nation: { file: "CityIconWhite.svg" },
   tribe: { file: "SwordIconWhite.svg" },
   swap: { file: "SwapIconWhite.svg" },

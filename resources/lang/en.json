@@ -224,8 +224,8 @@
       "city": "Increases max population",
       "defense_post": "Increases defenses of nearby borders",
       "factory": "Creates railroads and spawns trains",
+      "garrison": "Holds troops that defend nearby land and push attacks back",
       "hydrogen_bomb": "Large explosion",
-      "military_base": "Holds a garrison of troops that defends nearby land and pushes attacks back",
       "mirv": "Huge explosion, only targets selected player",
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
@@ -4038,10 +4038,10 @@
     "title": "Logging in..."
   },
   "troop_bar": {
-    "bases": "Bases",
+    "bases": "Garrisons",
     "fighting": "Fighting",
     "free": "Free",
-    "title": "Your troops: green in military bases, blue free to use, red fighting"
+    "title": "Your troops: green in garrisons, blue free to use, red fighting"
   },
   "troubleshooting": {
     "battery": "Battery",
@@ -4132,8 +4132,8 @@
     "city": "City",
     "defense_post": "Defense Post",
     "factory": "Factory",
+    "garrison": "Garrison",
     "hydrogen_bomb": "Hydrogen Bomb",
-    "military_base": "Military Base",
     "mirv": "MIRV",
     "missile_silo": "Missile Silo",
     "port": "Port",

@@ -280,5 +280,23 @@ describe("Secession", () => {
       }
     ).allianceBehavior;
     expect(behavior.renewalChance(human)).toBe(100);
+
+    const betrayals = (n: number) => {
+      const b = behavior as unknown as {
+        maybeBetray(o: Player, j: null, f: Player[], e: Player[]): boolean;
+      };
+      let count = 0;
+      for (let i = 0; i < n && rebels.isAlliedWith(human); i++) {
+        if (b.maybeBetray(human, null, [human], [])) count++;
+      }
+      return count;
+    };
+    // About as strong as the human: never betrays.
+    human.addTroops(rebels.troops() - human.troops());
+    expect(betrayals(500)).toBe(0);
+    // Far stronger: betrays now and then, not at once.
+    human.removeTroops(human.troops() - 1);
+    rebels.addTroops(100_000);
+    expect(betrayals(2000)).toBe(1);
   });
 });

@@ -17,7 +17,7 @@ import { field, INPUT, note } from "../EditorControls";
 export const UNIT_NAMES: Record<UnitPick, string> = {
   [UnitType.City]: "unit_type.city",
   [UnitType.DefensePost]: "unit_type.defense_post",
-  [UnitType.MilitaryBase]: "unit_type.military_base",
+  [UnitType.Garrison]: "unit_type.garrison",
   [UnitType.SAMLauncher]: "unit_type.sam_launcher",
   [UnitType.MissileSilo]: "unit_type.missile_silo",
   [UnitType.Port]: "unit_type.port",
@@ -28,7 +28,7 @@ export const UNIT_NAMES: Record<UnitPick, string> = {
 const UNIT_ICONS: Record<UnitPick, OfIconName> = {
   [UnitType.City]: "city",
   [UnitType.DefensePost]: "shield",
-  [UnitType.MilitaryBase]: "shield",
+  [UnitType.Garrison]: "garrison",
   [UnitType.SAMLauncher]: "sam-launcher",
   [UnitType.MissileSilo]: "missile-silo",
   [UnitType.Port]: "port",

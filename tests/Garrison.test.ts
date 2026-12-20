@@ -2,12 +2,12 @@ import { PlayerType, UnitType } from "@openfront/engine-api/game/GameTypes";
 import { AttackExecution } from "@openfront/engine/execution/AttackExecution";
 import {
   BASE_CHECK_INTERVAL,
-  MilitaryBaseExecution,
-} from "@openfront/engine/execution/MilitaryBaseExecution";
+  GarrisonExecution,
+} from "@openfront/engine/execution/GarrisonExecution";
 import { Game, Player, Unit } from "@openfront/engine/game/Game";
 import { playerInfo, setup } from "./util/Setup";
 
-// Military bases hold a garrison taken from free troops. The garrison takes
+// Garrisons hold troops taken from free troops. The garrison takes
 // the losses of fighting near the base, and pushes back attacks in range.
 
 let game: Game;
@@ -30,8 +30,8 @@ async function start() {
 }
 
 function buildBase(owner: Player, x: number, y: number): Unit {
-  const base = owner.buildUnit(UnitType.MilitaryBase, game.ref(x, y), {}, true);
-  game.addExecution(new MilitaryBaseExecution(base));
+  const base = owner.buildUnit(UnitType.Garrison, game.ref(x, y), {}, true);
+  game.addExecution(new GarrisonExecution(base));
   return base;
 }
 
@@ -39,9 +39,9 @@ function ticks(n: number) {
   for (let i = 0; i < n; i++) game.executeNextTick();
 }
 
-const capacity = () => game.config().militaryBaseCapacity(1);
+const capacity = () => game.config().garrisonCapacity(1);
 
-describe("Military base", () => {
+describe("Garrison", () => {
   test("fills from free troops up to its capacity", async () => {
     await start();
     nation.addTroops(1_000_000);
@@ -134,7 +134,7 @@ describe("Military base", () => {
   });
 });
 
-describe("Military base reserve", () => {
+describe("Garrison reserve", () => {
   test("leaves the owner a free army", async () => {
     await start();
     const max = game.config().maxTroops(nation);

@@ -57,7 +57,7 @@ export const DISABLED_UNIT_KEYS: Record<string, string> = {
   City: "unit_type.city",
   Port: "unit_type.port",
   "Defense Post": "unit_type.defense_post",
-  "Military Base": "unit_type.military_base",
+  Garrison: "unit_type.garrison",
   "SAM Launcher": "unit_type.sam_launcher",
   "Missile Silo": "unit_type.missile_silo",
   Warship: "unit_type.warship",

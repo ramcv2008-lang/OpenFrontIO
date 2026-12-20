@@ -376,7 +376,7 @@ export class AttackExecution implements Execution {
       troopCount -= attackerTroopLoss;
       this.attack.setTroops(troopCount);
       if (targetPlayer) {
-        // A military base guarding this tile loses troops first; only what
+        // A garrison guarding this tile loses troops first; only what
         // it cannot cover comes out of the defender's free troops.
         let fromFree = defenderTroopLoss;
         if (base !== null) {
@@ -391,18 +391,16 @@ export class AttackExecution implements Execution {
     }
   }
 
-  /** The defender's nearest manned military base whose range covers tile. */
+  /** The defender's nearest manned garrison whose range covers tile. */
   private guardingBase(defender: Player, tile: TileRef): Unit | null {
-    const range = this.mg.config().militaryBaseRange();
-    if (
-      !this.mg.hasUnitNearby(tile, range, UnitType.MilitaryBase, defender.id())
-    ) {
+    const range = this.mg.config().garrisonRange();
+    if (!this.mg.hasUnitNearby(tile, range, UnitType.Garrison, defender.id())) {
       return null;
     }
     const near = this.mg.nearbyUnits(
       tile,
       range,
-      UnitType.MilitaryBase,
+      UnitType.Garrison,
       ({ unit }) => unit.owner() === defender && unit.troops() > 0,
     );
     let best: Unit | null = null;
@@ -427,7 +425,7 @@ export class AttackExecution implements Execution {
     // (active, not under construction, within range), without building a
     // result array per conquered tile — this runs for every tile of every
     // attack on the map.
-    // A manned military base defends the land around it like a post.
+    // A manned garrison defends the land around it like a post.
     const defenderHasDefensePost =
       defender !== null &&
       (this.mg.hasUnitNearby(

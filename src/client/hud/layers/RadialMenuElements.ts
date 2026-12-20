@@ -609,7 +609,12 @@ export const attackMenuElement: MenuElement = {
 
   subMenu: (params: MenuElementParams) => {
     if (params === undefined) return [];
-    return createMenuElements(params, "attack", "attack");
+    // Planning a path is one of the ways to attack, so it sits here with
+    // the bombs. A plain click on the map still attacks as before.
+    return [
+      ...(canPlanInvasion(params) ? [planInvasionElement] : []),
+      ...createMenuElements(params, "attack", "attack"),
+    ];
   },
 };
 
@@ -850,9 +855,6 @@ export const rootMenuElement: MenuElement = {
               : attackMenuElement,
           ]),
     ];
-    if (!isOwnTerritory && canPlanInvasion(params)) {
-      menuItems.push(planInvasionElement);
-    }
 
     return menuItems.filter((item): item is MenuElement => item !== null);
   },

@@ -37,6 +37,7 @@ const atomBombIcon = assetUrl("images/NukeIconWhite.svg");
 const portIcon = assetUrl("images/PortIcon.svg");
 const samlauncherIcon = assetUrl("images/SamLauncherIconWhite.svg");
 const shieldIcon = assetUrl("images/ShieldIconWhite.svg");
+const garrisonIcon = assetUrl("images/GarrisonIconWhite.svg");
 
 export interface BuildItemDisplay {
   unitType: PlayerBuildableUnitType;
@@ -105,10 +106,10 @@ const buildTable: BuildItemDisplay[][] = [
       countable: true,
     },
     {
-      unitType: UnitType.MilitaryBase,
-      icon: shieldIcon,
-      description: "build_menu.desc.military_base",
-      key: "unit_type.military_base",
+      unitType: UnitType.Garrison,
+      icon: garrisonIcon,
+      description: "build_menu.desc.garrison",
+      key: "unit_type.garrison",
       countable: true,
     },
     {

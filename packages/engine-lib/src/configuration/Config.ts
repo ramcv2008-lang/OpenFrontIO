@@ -176,20 +176,20 @@ export class Config {
     return 30;
   }
 
-  /** How far a military base's garrison defends and pushes back. */
-  militaryBaseRange(): number {
+  /** How far a garrison's garrison defends and pushes back. */
+  garrisonRange(): number {
     return 40;
   }
 
-  /** Troops one military base holds at the given level. */
-  militaryBaseCapacity(level: number): number {
+  /** Troops one garrison holds at the given level. */
+  garrisonCapacity(level: number): number {
     return 150_000 * level;
   }
 
-  /** Troops a player keeps inside its military bases. */
+  /** Troops a player keeps inside its garrisons. */
   garrisonTroops(player: PlayerLike): number {
     let total = 0;
-    for (const base of player.units(UnitType.MilitaryBase)) {
+    for (const base of player.units(UnitType.Garrison)) {
       total += base.troops();
     }
     return total;
@@ -259,7 +259,7 @@ export class Config {
           upgradable: true,
         };
         break;
-      case UnitType.MilitaryBase:
+      case UnitType.Garrison:
         info = {
           constructionDuration: this.instantBuild() ? 0 : 5 * 10,
           upgradable: true,
@@ -378,9 +378,9 @@ export class Config {
     // army a player can keep.
     const baseTroops = withCities
       ? player
-          .units(UnitType.MilitaryBase)
+          .units(UnitType.Garrison)
           .filter((u) => !u.isUnderConstruction())
-          .reduce((a, b) => a + this.militaryBaseCapacity(b.level()), 0)
+          .reduce((a, b) => a + this.garrisonCapacity(b.level()), 0)
       : 0;
     const maxTroops =
       player.type() === PlayerType.Human && this.hasInfiniteTroopsFor(player)
@@ -420,7 +420,7 @@ export class Config {
   troopIncreaseRate(player: PlayerLike): number {
     const max = this.maxTroops(player);
 
-    // Troops in military bases count toward the cap, so moving troops into a
+    // Troops in garrisons count toward the cap, so moving troops into a
     // base does not speed up growth.
     const total = player.troops() + this.garrisonTroops(player);
 

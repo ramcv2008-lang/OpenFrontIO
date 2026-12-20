@@ -122,7 +122,7 @@ export interface UnitParamsMap {
 
   [UnitType.City]: Record<string, never>;
 
-  [UnitType.MilitaryBase]: Record<string, never>;
+  [UnitType.Garrison]: Record<string, never>;
 }
 
 // Type helper to get params type for a specific unit type

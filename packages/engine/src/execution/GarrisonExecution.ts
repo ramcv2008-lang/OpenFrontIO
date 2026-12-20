@@ -23,11 +23,11 @@ export const BASE_FREE_RESERVE = 0.3;
 const REFILL_SHARE_OF_FREE = 1 / 20;
 
 /**
- * Runs a military base: it fills its garrison from the owner's free troops,
+ * Runs a garrison: it fills its garrison from the owner's free troops,
  * hands the garrison back if the owner removes it, loses it if the base is
  * captured, and pushes back attacks that reach its range.
  */
-export class MilitaryBaseExecution implements Execution {
+export class GarrisonExecution implements Execution {
   private mg: Game;
   private active = true;
   private owner: Player;
@@ -62,7 +62,7 @@ export class MilitaryBaseExecution implements Execution {
   }
 
   private capacity(): number {
-    return this.mg.config().militaryBaseCapacity(this.base.level());
+    return this.mg.config().garrisonCapacity(this.base.level());
   }
 
   private refill(): void {
@@ -93,7 +93,7 @@ export class MilitaryBaseExecution implements Execution {
 
   /** The attacker of the nearest incoming attack inside the base's range. */
   private threat(): Player | null {
-    const range = this.mg.config().militaryBaseRange();
+    const range = this.mg.config().garrisonRange();
     const limit = range * range;
     const bx = this.mg.x(this.base.tile());
     const by = this.mg.y(this.base.tile());
@@ -126,7 +126,7 @@ export class MilitaryBaseExecution implements Execution {
 
     this.lastPush = this.mg.ticks();
     this.base.setTroops(garrison - troops);
-    const range = this.mg.config().militaryBaseRange();
+    const range = this.mg.config().garrisonRange();
     // The counterattack leans toward the base, so it clears the land the
     // base guards before it spreads out.
     this.mg.addExecution(
@@ -146,7 +146,7 @@ export class MilitaryBaseExecution implements Execution {
   }
 
   snapshot(w: SnapshotWriter): ExecRecord {
-    return MilitaryBaseExecutionSnapshot.write({
+    return GarrisonExecutionSnapshot.write({
       active: this.active,
       initialized: this.mg !== undefined,
       base: w.unit(this.base),
@@ -155,7 +155,7 @@ export class MilitaryBaseExecution implements Execution {
     });
   }
 
-  restoreSnapshot(s: MilitaryBaseState, r: SnapshotReader): void {
+  restoreSnapshot(s: GarrisonState, r: SnapshotReader): void {
     this.active = s.active;
     if (s.initialized) this.mg = r.game;
     this.base = r.unit(s.base);
@@ -164,18 +164,18 @@ export class MilitaryBaseExecution implements Execution {
   }
 }
 
-const MilitaryBaseStateSchema = z.object({
+const GarrisonStateSchema = z.object({
   active: z.boolean(),
   initialized: z.boolean(),
   base: zRef(),
   owner: zRef(),
   lastPush: zFinite(),
 });
-type MilitaryBaseState = z.infer<typeof MilitaryBaseStateSchema>;
+type GarrisonState = z.infer<typeof GarrisonStateSchema>;
 
-export const MilitaryBaseExecutionSnapshot = execSnapshotType({
-  name: "MilitaryBase",
+export const GarrisonExecutionSnapshot = execSnapshotType({
+  name: "Garrison",
   version: 1,
-  schema: MilitaryBaseStateSchema,
-  cls: () => MilitaryBaseExecution,
+  schema: GarrisonStateSchema,
+  cls: () => GarrisonExecution,
 });

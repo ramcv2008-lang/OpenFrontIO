@@ -18,7 +18,7 @@ import type { GhostPreviewData, RendererConfig, UnitState } from "../../types";
 import {
   UT_CITY,
   UT_DEFENSE_POST,
-  UT_MILITARY_BASE,
+  UT_GARRISON,
   UT_FACTORY,
   UT_MISSILE_SILO,
   UT_PORT,
@@ -54,6 +54,7 @@ const STRUCTURE_ORDER = [
   UT_DEFENSE_POST,
   UT_SAM_LAUNCHER,
   UT_MISSILE_SILO,
+  UT_GARRISON,
 ] as const;
 
 const ATLAS_COLS = STRUCTURE_ORDER.length;
@@ -150,11 +151,6 @@ export class StructurePass {
         this.typeToAtlasCol.set(header.unitTypes[i], col);
       }
     }
-    // Military bases have no icon of their own: they reuse the post's.
-    this.typeToAtlasCol.set(
-      UT_MILITARY_BASE,
-      STRUCTURE_ORDER.indexOf(UT_DEFENSE_POST),
-    );
 
     // Compile shaders
     this.program = createProgram(
@@ -292,7 +288,14 @@ export class StructurePass {
     const gl = this.gl;
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGBA,
+      gl.RGBA,
+      gl.UNSIGNED_BYTE,
+      withGarrisonIcon(img),
+    );
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(
       gl.TEXTURE_2D,
@@ -502,4 +505,24 @@ export class StructurePass {
     gl.deleteVertexArray(this.vao);
     gl.deleteTexture(this.atlasTex);
   }
+}
+
+/**
+ * The icon atlas has one column per structure up to the missile silo. The
+ * garrison's icon, a bold "G", is drawn into an extra column after them.
+ */
+function withGarrisonIcon(img: HTMLImageElement): HTMLCanvasElement {
+  const cell = img.height;
+  const canvas = document.createElement("canvas");
+  canvas.width = cell * ATLAS_COLS;
+  canvas.height = cell;
+  const ctx = canvas.getContext("2d")!;
+  ctx.drawImage(img, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `bold ${Math.round(cell * 0.78)}px Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const col = STRUCTURE_ORDER.indexOf(UT_GARRISON);
+  ctx.fillText("G", cell * col + cell / 2, cell * 0.54);
+  return canvas;
 }

@@ -144,6 +144,10 @@
         "scale": 1,
         "iconFill": 0.8
       },
+      "Garrison": {
+        "scale": 1.1,
+        "iconFill": 0.8
+      },
       "SAM Launcher": {
         "scale": 1.4,
         "iconFill": 1

@@ -174,7 +174,7 @@ export class UnitDisplay extends LitElement implements Controller {
   private _missileSilo = 0;
   private _port = 0;
   private _defensePost = 0;
-  private _militaryBase = 0;
+  private _garrison = 0;
   private _samLauncher = 0;
   private allDisabled = false;
   private enabledUnitCount = 0;
@@ -779,7 +779,7 @@ export class UnitDisplay extends LitElement implements Controller {
     this._missileSilo = player.totalUnitLevels(UnitType.MissileSilo);
     this._port = player.totalUnitLevels(UnitType.Port);
     this._defensePost = player.totalUnitLevels(UnitType.DefensePost);
-    this._militaryBase = player.totalUnitLevels(UnitType.MilitaryBase);
+    this._garrison = player.totalUnitLevels(UnitType.Garrison);
     this._samLauncher = player.totalUnitLevels(UnitType.SAMLauncher);
     this._factories = player.totalUnitLevels(UnitType.Factory);
     this._warships = player.totalUnitLevels(UnitType.Warship);
@@ -812,7 +812,7 @@ export class UnitDisplay extends LitElement implements Controller {
       this._factories,
       this._port,
       this._defensePost,
-      this._militaryBase,
+      this._garrison,
       this._missileSilo,
       this._samLauncher,
       this._warships,
@@ -942,10 +942,10 @@ export class UnitDisplay extends LitElement implements Controller {
               needs,
             )}
             ${this.renderUnitItem(
-              "shield",
-              this._militaryBase,
-              UnitType.MilitaryBase,
-              "military_base",
+              "garrison",
+              this._garrison,
+              UnitType.Garrison,
+              "garrison",
               "",
               needs,
             )}
