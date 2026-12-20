@@ -208,6 +208,14 @@ export class SendTerraformIntentEvent implements GameEvent {
   ) {}
 }
 
+/** Creative mode: a free building on any country's land, owned by it. */
+export class SendCreativeBuildIntentEvent implements GameEvent {
+  constructor(
+    public readonly unit: UnitType,
+    public readonly tile: TileRef,
+  ) {}
+}
+
 /** Removes every building inside the outline [x0, y0, x1, y1, ...]. */
 export class SendClearStructuresIntentEvent implements GameEvent {
   constructor(public readonly outline: number[]) {}
@@ -385,6 +393,9 @@ export class Transport {
       this.onSendEmbargoAllIntent(e),
     );
     this.subscribe(SendSecedeIntentEvent, (e) => this.onSendSecedeIntent(e));
+    this.subscribe(SendCreativeBuildIntentEvent, (e) =>
+      this.sendIntent({ type: "creative_build", unit: e.unit, tile: e.tile }),
+    );
     this.subscribe(SendClearStructuresIntentEvent, (e) =>
       this.sendIntent({ type: "clear_structures", outline: e.outline }),
     );

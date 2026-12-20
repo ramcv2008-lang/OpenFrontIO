@@ -5,6 +5,7 @@ import {
   UnitType,
 } from "@openfront/engine-api/game/GameTypes";
 import { ClearStructuresExecution } from "@openfront/engine/execution/ClearStructuresExecution";
+import { CreativeBuildExecution } from "@openfront/engine/execution/CreativeBuildExecution";
 import {
   TerraformExecution,
   TerraformTerrain,
@@ -124,5 +125,33 @@ describe("Terraform", () => {
     );
     game.executeNextTick();
     expect(human.units(UnitType.City)).toHaveLength(1);
+  });
+
+  test("builds anywhere for free, owned by the country whose land it is", async () => {
+    await start(true);
+    const goldBefore = human.gold();
+    game.addExecution(
+      new CreativeBuildExecution(human, UnitType.City, game.ref(3, 12)),
+    );
+    game.executeNextTick();
+    expect(nation.units(UnitType.City)).toHaveLength(1);
+    expect(human.units(UnitType.City)).toHaveLength(0);
+    expect(human.gold()).toBe(goldBefore);
+    // Building there again raises the city's level.
+    game.addExecution(
+      new CreativeBuildExecution(human, UnitType.City, game.ref(3, 12)),
+    );
+    game.executeNextTick();
+    expect(nation.units(UnitType.City)).toHaveLength(1);
+    expect(nation.units(UnitType.City)[0].level()).toBe(2);
+  });
+
+  test("builds nothing on free land or the sea", async () => {
+    await start(true);
+    game.addExecution(
+      new CreativeBuildExecution(human, UnitType.City, game.ref(12, 3)),
+    );
+    game.executeNextTick();
+    expect(game.units(UnitType.City)).toHaveLength(0);
   });
 });

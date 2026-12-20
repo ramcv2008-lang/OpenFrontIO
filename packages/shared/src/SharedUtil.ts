@@ -342,6 +342,7 @@ export function appliedWhilePaused(intent: Intent): boolean {
   return (
     intent.type === "terraform" ||
     intent.type === "secede" ||
-    intent.type === "clear_structures"
+    intent.type === "clear_structures" ||
+    intent.type === "creative_build"
   );
 }

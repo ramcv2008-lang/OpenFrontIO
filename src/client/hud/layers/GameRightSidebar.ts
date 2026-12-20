@@ -8,6 +8,7 @@ import { ClientEnv } from "../../ClientEnv";
 import "../../components/DoomsdayClockPanel";
 import "../../components/OvertimePanel";
 import { Controller } from "../../Controller";
+import { CreativeModeEvent } from "../../controllers/CreativeModeController";
 import { isDesktopShell } from "../../DesktopShell";
 import { gamePortal } from "../../GamePortal";
 import { showInGameAlert, showInGameConfirm } from "../../InGameModal";
@@ -40,6 +41,12 @@ const ONE_MINUTE_WARNING_DURATION_MS = 4_000;
 export class GameRightSidebar extends LitElement implements Controller {
   public game: GameView;
   public eventBus: EventBus;
+
+  // Creative mode: a bar of map tools, with the game paused while it is on.
+  @state() private creativeMode = false;
+  // Whether turning creative mode on paused the game (so turning it off
+  // resumes it).
+  private creativePaused = false;
 
   @state()
   private _isSinglePlayer: boolean = false;
@@ -238,6 +245,29 @@ export class GameRightSidebar extends LitElement implements Controller {
     this.eventBus.emit(
       new ShowReplayPanelEvent(this._isReplayVisible, this._isSinglePlayer),
     );
+  }
+
+  private creativeAllowed(): boolean {
+    return this.game?.config().gameConfig().terraforming === true;
+  }
+
+  private onCreativeButtonClick() {
+    this.creativeMode = !this.creativeMode;
+    if (this.creativeMode && !this.isPaused) {
+      this.creativePaused = true;
+      this.setPaused(true);
+    } else if (!this.creativeMode && this.creativePaused) {
+      this.creativePaused = false;
+      if (this.isPaused) this.setPaused(false);
+    }
+    this.eventBus.emit(new CreativeModeEvent(this.creativeMode));
+  }
+
+  private setPaused(paused: boolean) {
+    this.isPaused = paused;
+    if (paused) void gamePortal.gameplayStop();
+    else void gamePortal.gameplayStart();
+    this.eventBus.emit(new PauseGameIntentEvent(paused));
   }
 
   private onPauseButtonClick() {
@@ -468,6 +498,26 @@ export class GameRightSidebar extends LitElement implements Controller {
             <img src=${exitIcon} alt="exit" width="20" height="20" />
           </div>
         </aside>
+        ${
+          this.creativeAllowed() && this._isVisible
+            ? html`<button
+                type="button"
+                data-creative-button
+                class="self-end mt-1 mr-1 px-3 py-1.5 rounded-lg text-sm font-semibold text-white shadow-md cursor-pointer ${
+                  this.creativeMode
+                    ? "bg-amber-600 hover:bg-amber-500"
+                    : "hud-panel hover:bg-white/10"
+                }"
+                @click=${this.onCreativeButtonClick}
+              >
+                ${
+                  this.creativeMode
+                    ? translateText("creative.exit")
+                    : translateText("creative.button")
+                }
+              </button>`
+            : ""
+        }
         <overtime-panel
           class="lg:order-1"
           .game=${this.game}

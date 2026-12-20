@@ -174,7 +174,8 @@ export class SecessionExecution implements Execution {
   init(mg: Game, ticks: number): void {
     this.active = false;
     const mode = secessionMode(mg);
-    if (mode !== "player" && mode !== "both") {
+    const creative = mg.config().gameConfig().terraforming === true;
+    if (mode !== "player" && mode !== "both" && !creative) {
       console.warn("secede intent in a game that does not allow it");
       return;
     }

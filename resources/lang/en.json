@@ -4460,7 +4460,7 @@
     "mountain": "Mountains",
     "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
     "done": "Done",
-    "setting": "Terraforming and removing buildings"
+    "setting": "Creative mode (terraform, new countries, remove and place buildings)"
   },
   "clear_structures": {
     "menu": "Remove buildings",
@@ -4473,5 +4473,18 @@
     "drag_panel": "Drag to move this box",
     "brush_size": "Brush size",
     "tiles": "tiles across"
+  },
+  "creative": {
+    "button": "Creative mode",
+    "exit": "Exit creative mode",
+    "title": "Creative mode",
+    "paused_note": "The game is paused while creative mode is on."
+  },
+  "universal_build": {
+    "menu": "Build anywhere",
+    "title": "Build anywhere: pick a building, then click on any country's land",
+    "hint": "The building belongs to the country whose land it is on. Clicking next to one of its buildings of the same kind raises that building's level. Scroll zooms, right drag moves the map.",
+    "no_owner": "Nobody owns that land, so nothing was built there.",
+    "placed": "Built for {name}."
   }
 }

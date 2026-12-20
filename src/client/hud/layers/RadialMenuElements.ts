@@ -7,7 +7,6 @@ import {
   NUKE_BULK_STEPS,
   PlayerActions,
   PlayerBuildableUnitType,
-  PlayerType,
   STRUCTURE_BULK_STEPS,
   Structures,
   UnitType,
@@ -28,9 +27,6 @@ import { PlayerPanel } from "./PlayerPanel";
 import { TooltipItem } from "./RadialMenu";
 
 import { EventBus } from "@openfront/shared/EventBus";
-import { StartClearStructuresEvent } from "../../controllers/ClearStructuresController";
-import { StartSecessionPaintEvent } from "../../controllers/SecessionPaintController";
-import { StartTerraformEvent } from "../../controllers/TerraformController";
 import {
   BuildUnitIntentEvent,
   SendUpgradeStructureIntentEvent,
@@ -112,9 +108,6 @@ export const COLORS = {
   infoEmoji: "#fbbf24",
   trade: "#0891b2",
   embargo: "#7c3aed",
-  secede: "#0d9488",
-  terraform: "#a16207",
-  clearStructures: "#b91c1c",
   tooltip: {
     cost: "#f59e0b",
     count: "#94a3b8",
@@ -224,64 +217,6 @@ const allyEmbargoElement: MenuElement = {
 
 // Breakaway countries: paint part of this country (a nation's or your own)
 // that becomes a new, independent country. Only when the game allows it.
-const secedeElement: MenuElement = {
-  id: "secede",
-  name: "secede",
-  disabled: () => false,
-  color: COLORS.secede,
-  text: translateText("secession.menu"),
-  fontSize: "11px",
-  action: (params: MenuElementParams) => {
-    const owner = params.game.owner(params.tile);
-    if (owner.isPlayer()) {
-      params.eventBus.emit(
-        new StartSecessionPaintEvent(owner as PlayerView, params.tile),
-      );
-    }
-    params.closeMenu();
-  },
-};
-
-const terraformElement: MenuElement = {
-  id: "terraform",
-  name: "terraform",
-  disabled: () => false,
-  color: COLORS.terraform,
-  text: translateText("terraform.menu"),
-  fontSize: "11px",
-  action: (params: MenuElementParams) => {
-    params.eventBus.emit(new StartTerraformEvent(params.tile));
-    params.closeMenu();
-  },
-};
-
-const clearStructuresElement: MenuElement = {
-  id: "clear_structures",
-  name: "clear_structures",
-  disabled: () => false,
-  color: COLORS.clearStructures,
-  text: translateText("clear_structures.menu"),
-  fontSize: "11px",
-  action: (params: MenuElementParams) => {
-    params.eventBus.emit(new StartClearStructuresEvent());
-    params.closeMenu();
-  },
-};
-
-function canTerraform(params: MenuElementParams): boolean {
-  return params.game.config?.()?.gameConfig?.()?.terraforming === true;
-}
-
-function canSecede(params: MenuElementParams): boolean {
-  const mode = params.game.config?.()?.gameConfig?.()?.secessionMode;
-  if (mode !== "player" && mode !== "both") return false;
-  const owner = params.game.owner(params.tile);
-  return (
-    owner.isPlayer() &&
-    (owner as PlayerView).type() !== PlayerType.Bot &&
-    (owner as PlayerView).isAlive()
-  );
-}
 
 const allyRequestElement: MenuElement = {
   id: "ally_request",
@@ -885,11 +820,6 @@ export const rootMenuElement: MenuElement = {
               : attackMenuElement,
           ]),
     ];
-
-    if (canSecede(params)) menuItems.push(secedeElement);
-    if (canTerraform(params)) {
-      menuItems.push(terraformElement, clearStructuresElement);
-    }
 
     return menuItems.filter((item): item is MenuElement => item !== null);
   },

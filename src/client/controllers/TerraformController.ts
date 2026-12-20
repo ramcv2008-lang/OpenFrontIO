@@ -18,7 +18,7 @@ import {
 
 /** Opens the terraform brush at `tile`. */
 export class StartTerraformEvent implements GameEvent {
-  constructor(public readonly tile: TileRef) {}
+  constructor(public readonly tile: TileRef | null = null) {}
 }
 
 type Terrain = "water" | "plains" | "highland" | "mountain";

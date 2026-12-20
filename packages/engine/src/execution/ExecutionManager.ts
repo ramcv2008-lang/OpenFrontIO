@@ -15,6 +15,7 @@ import { AttackExecution } from "./AttackExecution";
 import { BoatRetreatExecution } from "./BoatRetreatExecution";
 import { ClearStructuresExecution } from "./ClearStructuresExecution";
 import { ConstructionExecution } from "./ConstructionExecution";
+import { CreativeBuildExecution } from "./CreativeBuildExecution";
 import { CrowdControlExecution } from "./CrowdControlExecution";
 import { DeleteUnitExecution } from "./DeleteUnitExecution";
 import { DonateGoldExecution } from "./DonateGoldExecution";
@@ -129,6 +130,8 @@ export class Executor {
           intent.name ?? "",
           intent.acrossBorders ?? false,
         );
+      case "creative_build":
+        return new CreativeBuildExecution(player, intent.unit, intent.tile);
       case "clear_structures":
         return new ClearStructuresExecution(player, intent.outline);
       case "terraform":

@@ -45,6 +45,7 @@ export type Intent =
   | SecedeIntent
   | TerraformIntent
   | ClearStructuresIntent
+  | CreativeBuildIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -62,6 +63,7 @@ export type BoatAttackIntent = z.infer<typeof BoatAttackIntentSchema>;
 export type EmbargoAllIntent = z.infer<typeof EmbargoAllIntentSchema>;
 export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
 export type TerraformIntent = z.infer<typeof TerraformIntentSchema>;
+export type CreativeBuildIntent = z.infer<typeof CreativeBuildIntentSchema>;
 export type ClearStructuresIntent = z.infer<typeof ClearStructuresIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
@@ -540,6 +542,14 @@ export const ClearStructuresIntentSchema = z.object({
   outline: z.array(zb.uint()).max(40_000),
 });
 
+// Creative mode: a free building on any country's land, owned by that
+// country. Only when the game allows creative tools.
+export const CreativeBuildIntentSchema = z.object({
+  type: z.literal("creative_build"),
+  unit: z.enum(UnitType),
+  tile: zb.uint(),
+});
+
 export const EmbargoAllIntentSchema = z.object({
   type: z.literal("embargo_all"),
   action: z.union([z.literal("start"), z.literal("stop")]),
@@ -782,6 +792,7 @@ export const IntentSchema = z.compile(
     SecedeIntentSchema,
     TerraformIntentSchema,
     ClearStructuresIntentSchema,
+    CreativeBuildIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,

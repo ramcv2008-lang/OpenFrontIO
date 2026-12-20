@@ -8,6 +8,7 @@ import { BoatRetreatExecutionSnapshot } from "../execution/BoatRetreatExecution"
 import { CityExecutionSnapshot } from "../execution/CityExecution";
 import { ClearStructuresExecutionSnapshot } from "../execution/ClearStructuresExecution";
 import { ConstructionExecutionSnapshot } from "../execution/ConstructionExecution";
+import { CreativeBuildExecutionSnapshot } from "../execution/CreativeBuildExecution";
 import { CrowdControlExecutionSnapshot } from "../execution/CrowdControlExecution";
 import { DefensePostExecutionSnapshot } from "../execution/DefensePostExecution";
 import { DeleteUnitExecutionSnapshot } from "../execution/DeleteUnitExecution";
@@ -73,6 +74,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   SecessionExecutionSnapshot,
   TerraformExecutionSnapshot,
   ClearStructuresExecutionSnapshot,
+  CreativeBuildExecutionSnapshot,
   DefensePostExecutionSnapshot,
   DeleteUnitExecutionSnapshot,
   DonateGoldExecutionSnapshot,

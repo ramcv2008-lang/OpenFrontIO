@@ -4,6 +4,7 @@ import { AmbienceController } from "../controllers/AmbienceController";
 import { AttackingTroopsController } from "../controllers/AttackingTroopsController";
 import { BuildPreviewController } from "../controllers/BuildPreviewController";
 import { ClearStructuresController } from "../controllers/ClearStructuresController";
+import { CreativeModeController } from "../controllers/CreativeModeController";
 import { HoverHighlightController } from "../controllers/HoverHighlightController";
 import { LiveStatsController } from "../controllers/LiveStatsController";
 import { MapLayerController } from "../controllers/MapLayerController";
@@ -11,6 +12,7 @@ import { SecessionPaintController } from "../controllers/SecessionPaintControlle
 import { SoundEffectController } from "../controllers/SoundEffectController";
 import { StructureHighlightController } from "../controllers/StructureHighlightController";
 import { TerraformController } from "../controllers/TerraformController";
+import { UniversalBuildController } from "../controllers/UniversalBuildController";
 import { ViewModeController } from "../controllers/ViewModeController";
 import { WarshipSelectionController } from "../controllers/WarshipSelectionController";
 import { GameStartingModal } from "../GameStartingModal";
@@ -344,6 +346,8 @@ export function createRenderer(
     new SecessionPaintController(game, eventBus, transformHandler),
     new TerraformController(game, eventBus, transformHandler),
     new ClearStructuresController(game, eventBus, transformHandler),
+    new UniversalBuildController(game, eventBus, transformHandler),
+    new CreativeModeController(eventBus),
     new BuildPreviewController(
       game,
       eventBus,
