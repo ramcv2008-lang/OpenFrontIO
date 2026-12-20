@@ -19,15 +19,16 @@ function conquerRows(player: Player, y0: number) {
     for (let x = 0; x < game.width(); x++) player.conquer(game.ref(x, y));
 }
 
-// Starts an attack (which embargoes the attacker) and retreats it at once.
-function skirmish(attacker: Player, defender: Player) {
+// Starts an attack and retreats it at once. Between two humans the attack
+// embargoes the attacker; a nation and a human keep trading through it.
+function skirmish(attacker: Player, defender: Player, embargoes = true) {
   game.addExecution(new AttackExecution(5, attacker, defender.id()));
   game.executeNextTick();
   for (const attack of attacker.outgoingAttacks())
     game.addExecution(new RetreatExecution(attacker, attack.id()));
   for (let i = 0; i < 30; i++) game.executeNextTick();
   expect(attacker.outgoingAttacks()).toHaveLength(0);
-  expect(attacker.canTrade(defender)).toBe(false);
+  expect(attacker.canTrade(defender)).toBe(!embargoes);
 }
 
 function request(requestor: Player, recipient: Player) {
@@ -72,8 +73,8 @@ describe("Alliance lifts attack embargoes", () => {
   });
 
   test("nation accepting after the human attacked it", () => {
-    skirmish(human, nation);
-    expect(nation.hasEmbargoAgainst(human)).toBe(true);
+    skirmish(human, nation, false);
+    expect(nation.hasEmbargoAgainst(human)).toBe(false);
 
     request(human, nation);
     nationAccepts(human);
@@ -84,8 +85,8 @@ describe("Alliance lifts attack embargoes", () => {
   });
 
   test("nation accepting after it attacked the human", () => {
-    skirmish(nation, human);
-    expect(human.hasEmbargoAgainst(nation)).toBe(true);
+    skirmish(nation, human, false);
+    expect(human.hasEmbargoAgainst(nation)).toBe(false);
 
     request(human, nation);
     nationAccepts(human);

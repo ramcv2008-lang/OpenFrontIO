@@ -22,6 +22,7 @@ export const UNIVERSAL_BUILDINGS: { type: UnitType; label: string }[] = [
   { type: UnitType.Port, label: "unit_type.port" },
   { type: UnitType.Factory, label: "unit_type.factory" },
   { type: UnitType.DefensePost, label: "unit_type.defense_post" },
+  { type: UnitType.MilitaryBase, label: "unit_type.military_base" },
   { type: UnitType.SAMLauncher, label: "unit_type.sam_launcher" },
   { type: UnitType.MissileSilo, label: "unit_type.missile_silo" },
 ];

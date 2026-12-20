@@ -142,6 +142,7 @@ type StartPreparation = {
 const TUTORIAL_DISABLED_UNITS: UnitType[] = [
   UnitType.City,
   UnitType.DefensePost,
+  UnitType.MilitaryBase,
   UnitType.Factory,
   UnitType.SAMLauncher,
   UnitType.HydrogenBomb,

@@ -23,6 +23,7 @@ import type {
 import { CityExecution } from "./CityExecution";
 import { DefensePostExecution } from "./DefensePostExecution";
 import { FactoryExecution } from "./FactoryExecution";
+import { MilitaryBaseExecution } from "./MilitaryBaseExecution";
 import { MirvExecution } from "./MIRVExecution";
 import { MissileSiloExecution } from "./MissileSiloExecution";
 import { NukeExecution } from "./NukeExecution";
@@ -43,6 +44,8 @@ export function structureExecution(structure: Unit): Execution {
       return new MissileSiloExecution(structure);
     case UnitType.DefensePost:
       return new DefensePostExecution(structure);
+    case UnitType.MilitaryBase:
+      return new MilitaryBaseExecution(structure);
     case UnitType.SAMLauncher:
       return new SAMLauncherExecution(structure.owner(), null, structure);
     case UnitType.City:
@@ -219,6 +222,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.Port:
       case UnitType.MissileSilo:
       case UnitType.DefensePost:
+      case UnitType.MilitaryBase:
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:
@@ -237,6 +241,7 @@ export class ConstructionExecution implements Execution {
       case UnitType.Port:
       case UnitType.MissileSilo:
       case UnitType.DefensePost:
+      case UnitType.MilitaryBase:
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:

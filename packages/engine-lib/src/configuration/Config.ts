@@ -176,6 +176,25 @@ export class Config {
     return 30;
   }
 
+  /** How far a military base's garrison defends and pushes back. */
+  militaryBaseRange(): number {
+    return 40;
+  }
+
+  /** Troops one military base holds at the given level. */
+  militaryBaseCapacity(level: number): number {
+    return 150_000 * level;
+  }
+
+  /** Troops a player keeps inside its military bases. */
+  garrisonTroops(player: PlayerLike): number {
+    let total = 0;
+    for (const base of player.units(UnitType.MilitaryBase)) {
+      total += base.troops();
+    }
+    return total;
+  }
+
   isUnitDisabled(unitType: UnitType): boolean {
     return this._gameConfig.disabledUnits?.includes(unitType) ?? false;
   }
@@ -237,6 +256,12 @@ export class Config {
           constructionDuration: this.instantBuild()
             ? 0
             : SAM_CONSTRUCTION_TICKS,
+          upgradable: true,
+        };
+        break;
+      case UnitType.MilitaryBase:
+        info = {
+          constructionDuration: this.instantBuild() ? 0 : 5 * 10,
           upgradable: true,
         };
         break;
@@ -349,10 +374,20 @@ export class Config {
           .map((city) => city.level())
           .reduce((a, b) => a + b, 0) * this.cityTroopIncrease()
       : 0;
+    // A base adds room for its garrison, so building one does not shrink the
+    // army a player can keep.
+    const baseTroops = withCities
+      ? player
+          .units(UnitType.MilitaryBase)
+          .filter((u) => !u.isUnderConstruction())
+          .reduce((a, b) => a + this.militaryBaseCapacity(b.level()), 0)
+      : 0;
     const maxTroops =
       player.type() === PlayerType.Human && this.hasInfiniteTroopsFor(player)
         ? 1_000_000_000
-        : 2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) + cityTroops;
+        : 2 * (pow(player.numTilesOwned(), 0.6) * 1000 + 50000) +
+          cityTroops +
+          baseTroops;
 
     // The tutorial's nation and tribe never spend troops on attacks: at their
     // usual cap they'd bank more than a new player could beat.
@@ -385,9 +420,13 @@ export class Config {
   troopIncreaseRate(player: PlayerLike): number {
     const max = this.maxTroops(player);
 
+    // Troops in military bases count toward the cap, so moving troops into a
+    // base does not speed up growth.
+    const total = player.troops() + this.garrisonTroops(player);
+
     let toAdd = 10 + pow(player.troops(), 0.73) / 4;
 
-    const ratio = 1 - player.troops() / max;
+    const ratio = 1 - total / max;
     toAdd *= ratio;
 
     if (player.type() === PlayerType.Bot) {
@@ -413,7 +452,7 @@ export class Config {
       }
     }
 
-    return Math.min(player.troops() + toAdd, max) - player.troops();
+    return Math.min(total + toAdd, max) - total;
   }
 
   nukeMagnitudes(unitType: UnitType): NukeMagnitude {

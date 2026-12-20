@@ -1060,6 +1060,8 @@ export class BuildPreviewController implements Controller {
         return this.game.config().trainStationMaxRange();
       case UnitType.DefensePost:
         return this.game.config().defensePostRange();
+      case UnitType.MilitaryBase:
+        return this.game.config().militaryBaseRange();
       default:
         return 0;
     }

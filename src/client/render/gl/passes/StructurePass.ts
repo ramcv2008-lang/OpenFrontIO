@@ -18,6 +18,7 @@ import type { GhostPreviewData, RendererConfig, UnitState } from "../../types";
 import {
   UT_CITY,
   UT_DEFENSE_POST,
+  UT_MILITARY_BASE,
   UT_FACTORY,
   UT_MISSILE_SILO,
   UT_PORT,
@@ -149,6 +150,11 @@ export class StructurePass {
         this.typeToAtlasCol.set(header.unitTypes[i], col);
       }
     }
+    // Military bases have no icon of their own: they reuse the post's.
+    this.typeToAtlasCol.set(
+      UT_MILITARY_BASE,
+      STRUCTURE_ORDER.indexOf(UT_DEFENSE_POST),
+    );
 
     // Compile shaders
     this.program = createProgram(

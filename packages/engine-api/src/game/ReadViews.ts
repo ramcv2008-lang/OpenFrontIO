@@ -37,6 +37,7 @@ export interface UnitLike {
   isActive(): boolean;
   isUnderConstruction(): boolean;
   level(): number;
+  troops(): number;
 }
 
 export interface GameLike extends GameMap {

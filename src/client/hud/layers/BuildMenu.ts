@@ -105,6 +105,13 @@ const buildTable: BuildItemDisplay[][] = [
       countable: true,
     },
     {
+      unitType: UnitType.MilitaryBase,
+      icon: shieldIcon,
+      description: "build_menu.desc.military_base",
+      key: "unit_type.military_base",
+      countable: true,
+    },
+    {
       unitType: UnitType.City,
       icon: cityIcon,
       description: "build_menu.desc.city",

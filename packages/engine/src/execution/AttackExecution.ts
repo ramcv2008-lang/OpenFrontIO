@@ -24,7 +24,7 @@ import {
 import { assertNever } from "@openfront/engine-lib/Util";
 import { z } from "zod";
 import { AttackLogicInput } from "../configuration/EngineConfig";
-import { Attack, Execution, Game, Player } from "../game/Game";
+import { Attack, Execution, Game, Player, Unit } from "../game/Game";
 import { execSnapshotType } from "../snapshot/ExecutionSnapshot";
 import type {
   ExecRecord,
@@ -358,40 +358,85 @@ export class AttackExecution implements Execution {
         continue;
       }
       this.addNeighbors(tileToConquer);
+      const base =
+        targetPlayer !== null
+          ? this.guardingBase(targetPlayer, tileToConquer)
+          : null;
       const { attackerTroopLoss, defenderTroopLoss, tickFraction } = this.mg
         .config()
         .attackLogic(
-          this.attackLogicInput(troopCount, tileToConquer, borderSize),
+          this.attackLogicInput(
+            troopCount,
+            tileToConquer,
+            borderSize,
+            base !== null,
+          ),
         );
       tickBudget -= tickFraction;
       troopCount -= attackerTroopLoss;
       this.attack.setTroops(troopCount);
       if (targetPlayer) {
-        targetPlayer.removeTroops(defenderTroopLoss);
+        // A military base guarding this tile loses troops first; only what
+        // it cannot cover comes out of the defender's free troops.
+        let fromFree = defenderTroopLoss;
+        if (base !== null) {
+          const fromBase = Math.min(base.troops(), defenderTroopLoss);
+          base.setTroops(base.troops() - fromBase);
+          fromFree -= fromBase;
+        }
+        targetPlayer.removeTroops(fromFree);
       }
       this._owner.conquer(tileToConquer);
       this.handleDeadDefender();
     }
   }
 
+  /** The defender's nearest manned military base whose range covers tile. */
+  private guardingBase(defender: Player, tile: TileRef): Unit | null {
+    const range = this.mg.config().militaryBaseRange();
+    if (
+      !this.mg.hasUnitNearby(tile, range, UnitType.MilitaryBase, defender.id())
+    ) {
+      return null;
+    }
+    const near = this.mg.nearbyUnits(
+      tile,
+      range,
+      UnitType.MilitaryBase,
+      ({ unit }) => unit.owner() === defender && unit.troops() > 0,
+    );
+    let best: Unit | null = null;
+    let bestDist = Infinity;
+    for (const { unit, distSquared } of near) {
+      if (distSquared < bestDist) {
+        bestDist = distSquared;
+        best = unit as Unit;
+      }
+    }
+    return best;
+  }
+
   private attackLogicInput(
     attackTroops: number,
     tile: TileRef,
     borderSize: number,
+    guardedByBase = false,
   ): AttackLogicInput {
     const defender = this.target.isPlayer() ? this.target : null;
     // Same test as scanning nearbyUnits() for a post owned by the defender
     // (active, not under construction, within range), without building a
     // result array per conquered tile — this runs for every tile of every
     // attack on the map.
+    // A manned military base defends the land around it like a post.
     const defenderHasDefensePost =
       defender !== null &&
-      this.mg.hasUnitNearby(
+      (this.mg.hasUnitNearby(
         tile,
         this.mg.config().defensePostRange(),
         UnitType.DefensePost,
         defender.id(),
-      );
+      ) ||
+        guardedByBase);
     return {
       terrain: this.map.terrainType(tile),
       attackTroops,

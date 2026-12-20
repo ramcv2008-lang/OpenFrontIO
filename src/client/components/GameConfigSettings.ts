@@ -112,6 +112,7 @@ function renderSection(
 const unitOptions: { type: UnitType; translationKey: string }[] = [
   { type: UnitType.City, translationKey: "unit_type.city" },
   { type: UnitType.DefensePost, translationKey: "unit_type.defense_post" },
+  { type: UnitType.MilitaryBase, translationKey: "unit_type.military_base" },
   { type: UnitType.Port, translationKey: "unit_type.port" },
   { type: UnitType.Warship, translationKey: "unit_type.warship" },
   { type: UnitType.TransportShip, translationKey: "unit_type.boat" },

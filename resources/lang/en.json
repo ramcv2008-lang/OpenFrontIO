@@ -225,6 +225,7 @@
       "defense_post": "Increases defenses of nearby borders",
       "factory": "Creates railroads and spawns trains",
       "hydrogen_bomb": "Large explosion",
+      "military_base": "Holds a garrison of troops that defends nearby land and pushes attacks back",
       "mirv": "Huge explosion, only targets selected player",
       "missile_silo": "Used to launch nukes",
       "port": "Sends trade ships to generate gold",
@@ -929,6 +930,13 @@
     "transfer_warning": "This will make the selected member the new leader. You will become a regular member. This action cannot be undone.",
     "unban": "Unban"
   },
+  "clear_structures": {
+    "done": "Buildings inside the loop were removed.",
+    "draw": "Draw",
+    "hint": "The game is paused. Draw a loop with the left mouse button; letting go removes every building inside, whoever owns it. Scroll zooms, right drag moves the map.",
+    "menu": "Remove buildings",
+    "title": "Remove buildings: draw a loop around them"
+  },
   "close_reason": {
     "account_lookup_failed": "Your account could not be looked up. Please try again.",
     "banned": "This account is banned.",
@@ -1047,6 +1055,12 @@
     "usd_value": "Value: {usd}",
     "verified_name": "Verified username",
     "verified_name_info": "Your username is reserved for your account and shows a verified badge in-game."
+  },
+  "creative": {
+    "button": "Creative mode",
+    "exit": "Exit creative mode",
+    "paused_note": "The game is paused while creative mode is on.",
+    "title": "Creative mode"
   },
   "creator_code": {
     "change": "Change",
@@ -1855,6 +1869,16 @@
     "visibility_public": "Public",
     "waiting": "Waiting for players..."
   },
+  "invasion": {
+    "draw": "Draw path",
+    "hint": "The game is paused. Draw from your border into their land. The attack still moves on its whole front, but takes the land along the path first. Drawing again replaces the path. Scroll zooms, right drag moves the map.",
+    "launch": "Launch invasion",
+    "menu": "Plan invasion",
+    "title": "Invasion of {name}: draw the main path",
+    "troops": "Troops sent: {troops} (your attack share)",
+    "width": "Path width",
+    "width_unit": "tiles wide"
+  },
   "inventory": {
     "browse_store": "Browse the Store",
     "buy_how_to_unlock": "How to unlock:",
@@ -2568,6 +2592,11 @@
     "w2kwater": "2K-Water",
     "w4kland": "4K-Land",
     "w4kwater": "4K-Water"
+  },
+  "map_tools": {
+    "brush_size": "Brush size",
+    "drag_panel": "Drag to move this box",
+    "tiles": "tiles across"
   },
   "marketing_consent": {
     "body": "News and updates by email. Change it anytime in your account.",
@@ -3581,6 +3610,29 @@
     "workshop_browse": "Browse Workshop",
     "workshop_empty": "No subscribed Workshop scenarios to show."
   },
+  "secession": {
+    "across_borders": "Paint across borders (take land from any countries)",
+    "auto_setting": "New countries (automatic)",
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "confirm": "Declare independence",
+    "count": "{count} of {total} tiles",
+    "count_across": "{count} tiles",
+    "erase": "Erase",
+    "hint": "The game is paused. Scroll to zoom. Drag with the right mouse button to move the map.",
+    "menu": "New country",
+    "move_map": "Move map",
+    "name_placeholder": "Name (empty: Free {name})",
+    "outline": "Outline",
+    "outline_brush": "Brush line",
+    "outline_hint": "Draw a loop around the land with the left mouse button. The loop and everything inside it are added. Scroll to zoom, right drag to move the map.",
+    "outline_line": "Thin line",
+    "paint": "Brush",
+    "player_setting": "New countries (you choose)",
+    "title": "New country from {name}",
+    "title_across": "New country from several countries",
+    "title_pick": "New country: paint on the country it breaks away from"
+  },
   "select_lang": {
     "title": "Select Language",
     "translated": "{percent}% translated"
@@ -3594,8 +3646,8 @@
     "aria_slider": "Troops slider",
     "available_tooltip": "Your current available troops",
     "capacity_note": "Receiver can accept only {amount} right now.",
-    "title_with_name": "Send Troops to {name}",
-    "exact_amount": "Exact amount"
+    "exact_amount": "Exact amount",
+    "title_with_name": "Send Troops to {name}"
   },
   "single_modal": {
     "max_timer_invalid": "Please enter a valid max timer value (1-120 minutes)",
@@ -3960,6 +4012,17 @@
     "teal": "Teal",
     "yellow": "Yellow"
   },
+  "terraform": {
+    "done": "Done",
+    "highland": "Hills",
+    "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
+    "menu": "Terraform",
+    "mountain": "Mountains",
+    "plains": "Plains",
+    "setting": "Creative mode (terraform, new countries, remove and place buildings)",
+    "title": "Terraform: paint your land, free land or the sea",
+    "water": "Water"
+  },
   "territory_patterns": {
     "color_palette": {
       "openfront_blue": "OpenFront Blue"
@@ -3973,6 +4036,12 @@
   "token_login_modal": {
     "success": "Successfully logged in as {email}!",
     "title": "Logging in..."
+  },
+  "troop_bar": {
+    "bases": "Bases",
+    "fighting": "Fighting",
+    "free": "Free",
+    "title": "Your troops: green in military bases, blue free to use, red fighting"
   },
   "troubleshooting": {
     "battery": "Battery",
@@ -4064,11 +4133,19 @@
     "defense_post": "Defense Post",
     "factory": "Factory",
     "hydrogen_bomb": "Hydrogen Bomb",
+    "military_base": "Military Base",
     "mirv": "MIRV",
     "missile_silo": "Missile Silo",
     "port": "Port",
     "sam_launcher": "SAM Launcher",
     "warship": "Warship"
+  },
+  "universal_build": {
+    "hint": "The building belongs to the country whose land it is on. Clicking next to one of its buildings of the same kind raises that building's level. Scroll zooms, right drag moves the map.",
+    "menu": "Build anywhere",
+    "no_owner": "Nobody owns that land, so nothing was built there.",
+    "placed": "Built for {name}.",
+    "title": "Build anywhere: pick a building, then click on any country's land"
   },
   "update_available": {
     "desktop": "A new version of OpenFront is available. It will download in the background; reload from the update bar once it is ready.",
@@ -4426,75 +4503,5 @@
     "refresh_failed": "Couldn't load your boosters. They may already be active.",
     "retry": "Retry",
     "size": "{matches, plural, one {# match} other {# matches}}"
-  },
-  "secession": {
-    "menu": "New country",
-    "title": "New country from {name}",
-    "paint": "Brush",
-    "erase": "Erase",
-    "move_map": "Move map",
-    "brush": "Brush",
-    "count": "{count} of {total} tiles",
-    "confirm": "Declare independence",
-    "cancel": "Cancel",
-    "auto_setting": "New countries (automatic)",
-    "player_setting": "New countries (you choose)",
-    "title_across": "New country from several countries",
-    "across_borders": "Paint across borders (take land from any countries)",
-    "count_across": "{count} tiles",
-    "name_placeholder": "Name (empty: Free {name})",
-    "hint": "The game is paused. Scroll to zoom. Drag with the right mouse button to move the map.",
-    "outline": "Outline",
-    "clear": "Clear",
-    "outline_hint": "Draw a loop around the land with the left mouse button. The loop and everything inside it are added. Scroll to zoom, right drag to move the map.",
-    "outline_line": "Thin line",
-    "outline_brush": "Brush line",
-    "title_pick": "New country: paint on the country it breaks away from"
-  },
-  "terraform": {
-    "menu": "Terraform",
-    "title": "Terraform: paint your land, free land or the sea",
-    "water": "Water",
-    "plains": "Plains",
-    "highland": "Hills",
-    "mountain": "Mountains",
-    "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
-    "done": "Done",
-    "setting": "Creative mode (terraform, new countries, remove and place buildings)"
-  },
-  "clear_structures": {
-    "menu": "Remove buildings",
-    "title": "Remove buildings: draw a loop around them",
-    "draw": "Draw",
-    "hint": "The game is paused. Draw a loop with the left mouse button; letting go removes every building inside, whoever owns it. Scroll zooms, right drag moves the map.",
-    "done": "Buildings inside the loop were removed."
-  },
-  "map_tools": {
-    "drag_panel": "Drag to move this box",
-    "brush_size": "Brush size",
-    "tiles": "tiles across"
-  },
-  "creative": {
-    "button": "Creative mode",
-    "exit": "Exit creative mode",
-    "title": "Creative mode",
-    "paused_note": "The game is paused while creative mode is on."
-  },
-  "universal_build": {
-    "menu": "Build anywhere",
-    "title": "Build anywhere: pick a building, then click on any country's land",
-    "hint": "The building belongs to the country whose land it is on. Clicking next to one of its buildings of the same kind raises that building's level. Scroll zooms, right drag moves the map.",
-    "no_owner": "Nobody owns that land, so nothing was built there.",
-    "placed": "Built for {name}."
-  },
-  "invasion": {
-    "menu": "Plan invasion",
-    "title": "Invasion of {name}: draw the main path",
-    "draw": "Draw path",
-    "width_unit": "tiles wide",
-    "troops": "Troops sent: {troops} (your attack share)",
-    "hint": "The game is paused. Draw from your border into their land. The attack still moves on its whole front, but takes the land along the path first. Drawing again replaces the path. Scroll zooms, right drag moves the map.",
-    "launch": "Launch invasion",
-    "width": "Path width"
   }
 }

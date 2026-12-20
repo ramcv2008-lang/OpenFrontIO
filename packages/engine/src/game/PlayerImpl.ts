@@ -1662,6 +1662,7 @@ export class PlayerImpl implements Player {
         return this.landBasedUnitSpawn(targetTile);
       case UnitType.MissileSilo:
       case UnitType.DefensePost:
+      case UnitType.MilitaryBase:
       case UnitType.SAMLauncher:
       case UnitType.City:
       case UnitType.Factory:
