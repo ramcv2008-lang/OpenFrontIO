@@ -1874,6 +1874,7 @@
     "hint": "The game is paused. Draw from your border into their land. The attack still moves on its whole front, but takes the land along the path first. Drawing again replaces the path. Scroll zooms, right drag moves the map.",
     "launch": "Launch invasion",
     "menu": "Plan invasion",
+    "menu_description": "Draw the main path for an attack on land. Greyed out until your land touches theirs.",
     "title": "Invasion of {name}: draw the main path",
     "troops": "Troops sent: {troops} (your attack share)",
     "width": "Path width",

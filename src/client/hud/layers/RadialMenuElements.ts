@@ -792,6 +792,10 @@ const planInvasionElement: MenuElement = {
   color: "#b45309",
   text: translateText("invasion.menu"),
   fontSize: "11px",
+  tooltipKeys: [
+    { key: "invasion.menu", className: "title" },
+    { key: "invasion.menu_description", className: "description" },
+  ],
   action: (params: MenuElementParams) => {
     const owner = params.game.owner(params.tile);
     if (owner.isPlayer()) {
@@ -803,14 +807,17 @@ const planInvasionElement: MenuElement = {
   },
 };
 
+/**
+ * Whether the attack menu lists Plan invasion: for any enemy country. It is
+ * greyed out until your land touches theirs, since the path is walked on land.
+ */
 function canPlanInvasion(params: MenuElementParams): boolean {
   if (params.game.inSpawnPhase()) return false;
   const owner = params.game.owner(params.tile);
   return (
     owner.isPlayer() &&
     (owner as PlayerView).id() !== params.myPlayer.id() &&
-    !isFriendlyTarget(params) &&
-    params.playerActions?.canAttack === true
+    !isFriendlyTarget(params)
   );
 }
 
