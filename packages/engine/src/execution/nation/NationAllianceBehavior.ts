@@ -34,6 +34,13 @@ import {
 } from "./NationUtils";
 
 export class NationAllianceBehavior {
+  /**
+   * A country that broke away mid-game: it always accepts, offers and renews
+   * alliances with humans and never betrays them, on every difficulty. Set
+   * by its NationExecution, not stored in the snapshot.
+   */
+  friendlyToHumans = false;
+
   constructor(
     private random: PseudoRandom,
     private game: Game,
@@ -105,6 +112,7 @@ export class NationAllianceBehavior {
    * alliance and its expiry, so asking again in later ticks does not reroll.
    */
   renewalChance(otherPlayer: Player): number {
+    if (this.alwaysAllies(otherPlayer)) return 100;
     if (otherPlayer.isTraitor()) return 10;
     const relation = this.player.relation(otherPlayer);
     if (relation < Relation.Neutral) return 0;
@@ -151,11 +159,16 @@ export class NationAllianceBehavior {
     }
   }
 
+  private alwaysAllies(otherPlayer: Player): boolean {
+    return this.friendlyToHumans && otherPlayer.type() === PlayerType.Human;
+  }
+
   private getAllianceDecision(
     otherPlayer: Player,
     isResponse: boolean,
     isExtension = false,
   ): boolean {
+    if (this.alwaysAllies(otherPlayer)) return true;
     // Easy (dumb) nations sometimes get confused and accept/reject randomly (Just like dumb humans do)
     if (this.isConfused()) {
       return this.random.chance(2);
@@ -476,6 +489,7 @@ export class NationAllianceBehavior {
     borderingEnemies: Player[],
   ): boolean {
     if (!this.player.isAlliedWith(otherPlayer)) return false;
+    if (this.alwaysAllies(otherPlayer)) return false;
 
     const { difficulty } = this.game.config().gameConfig();
 

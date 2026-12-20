@@ -827,15 +827,12 @@ export const centerButtonElement: CenterButtonElement = {
       params.playerActionHandler.handleSpawn(params.tile);
     } else {
       if (isFriendlyTarget(params) && !isDisconnectedTarget(params)) {
-        const selectedPlayer = params.selected as PlayerView;
-        const ratio = params.uiState?.attackRatio ?? 1;
-        const troopsToDonate = Math.floor(ratio * params.myPlayer.troops());
-        if (troopsToDonate > 0) {
-          params.playerActionHandler.handleDonateTroops(
-            selectedPlayer,
-            troopsToDonate,
-          );
-        }
+        // Opens the "send troops" window, where the amount can be typed.
+        params.playerPanel.openSendTroopsModal(
+          params.playerActions,
+          params.tile,
+          params.selected as PlayerView,
+        );
       } else {
         params.playerActionHandler.handleAttack(
           params.myPlayer,

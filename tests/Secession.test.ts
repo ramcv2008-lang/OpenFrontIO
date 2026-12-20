@@ -1,6 +1,7 @@
 import { TileRef } from "@openfront/engine-api/game/GameMap";
-import { PlayerType } from "@openfront/engine-api/game/GameTypes";
+import { Difficulty, PlayerType } from "@openfront/engine-api/game/GameTypes";
 import { PseudoRandom } from "@openfront/engine-lib/PseudoRandom";
+import { AllianceRequestExecution } from "@openfront/engine/execution/alliance/AllianceRequestExecution";
 import { NationExecution } from "@openfront/engine/execution/NationExecution";
 import {
   AutoSecessionExecution,
@@ -41,11 +42,18 @@ function newcomer(before: Set<Player>): Player | undefined {
   return game.allPlayers().find((p) => !before.has(p));
 }
 
-async function start(secessionMode: "off" | "auto" | "player" | "both") {
-  game = await setup("plains", { secessionMode }, [
-    playerInfo("human", PlayerType.Human),
-    playerInfo("nation", PlayerType.Nation),
-  ]);
+async function start(
+  secessionMode: "off" | "auto" | "player" | "both",
+  difficulty?: Difficulty,
+) {
+  game = await setup(
+    "plains",
+    { secessionMode, ...(difficulty ? { difficulty } : {}) },
+    [
+      playerInfo("human", PlayerType.Human),
+      playerInfo("nation", PlayerType.Nation),
+    ],
+  );
   human = game.player("human");
   nation = game.player("nation");
   conquerRows(human, 0, 10);
@@ -243,5 +251,34 @@ describe("Secession", () => {
     const size = rebels.numTilesOwned();
     for (let i = 0; i < 1500; i++) game.executeNextTick();
     expect(rebels.numTilesOwned()).toBeGreaterThan(size);
+  });
+
+  test("on Impossible, a new country accepts and always renews an alliance with the human", async () => {
+    await start("player", Difficulty.Impossible);
+    for (let i = 0; i < 200; i++) game.executeNextTick();
+    const rebels = createBreakawayNation(
+      game,
+      "game",
+      corner(nation, 20, 20),
+      1,
+      { parent: nation },
+    )!;
+    game.addExecution(new AllianceRequestExecution(human, rebels.id()));
+    for (let i = 0; i < 100 && !rebels.isAlliedWith(human); i++) {
+      game.executeNextTick();
+    }
+    expect(rebels.isAlliedWith(human)).toBe(true);
+    const exec = game
+      .executions()
+      .find(
+        (e): e is NationExecution =>
+          e instanceof NationExecution && e.playerID() === rebels.id(),
+      )!;
+    const behavior = (
+      exec as unknown as {
+        allianceBehavior: { renewalChance(p: Player): number };
+      }
+    ).allianceBehavior;
+    expect(behavior.renewalChance(human)).toBe(100);
   });
 });

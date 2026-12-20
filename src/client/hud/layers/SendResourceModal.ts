@@ -321,6 +321,47 @@ export class SendResourceModal extends LitElement {
     `;
   }
 
+  // Troops are stored at ten times the number shown; gold as shown.
+  private displayScale(): number {
+    return this.mode === "troops" ? 10 : 1;
+  }
+
+  /** A box to type the exact amount to send, in the numbers shown. */
+  private renderExactAmount() {
+    const scale = this.displayScale();
+    const dead = !this.isSenderAlive() || !this.isTargetAlive();
+    return html`
+      <label class="flex items-center gap-2 mb-3 text-sm text-zinc-300">
+        ${translateText("send_troops_modal.exact_amount")}
+        <input
+          type="number"
+          min="0"
+          step="1"
+          inputmode="numeric"
+          ?disabled=${dead}
+          .value=${String(Math.floor(this.sendAmount / scale))}
+          @keydown=${(e: KeyboardEvent) => {
+            // Enter still sends; other keys must not reach the game.
+            if (e.key !== "Enter" && e.key !== "Escape") e.stopPropagation();
+          }}
+          @input=${(e: Event) => {
+            const typed = Number((e.target as HTMLInputElement).value);
+            if (!Number.isFinite(typed) || typed < 0) return;
+            this.sendAmount = this.clampSend(Math.floor(typed) * scale);
+            this.selectedPercent = null;
+          }}
+          @change=${(e: Event) => {
+            // Show what will really be sent once the box loses focus.
+            (e.target as HTMLInputElement).value = String(
+              Math.floor(this.sendAmount / scale),
+            );
+          }}
+          class="flex-1 min-w-0 rounded-md bg-black/40 ring-1 ring-white/20 px-2 py-1 text-zinc-100 focus:outline-hidden focus:ring-indigo-500/60"
+        />
+      </label>
+    `;
+  }
+
   private renderSlider(percentNow: number) {
     const basis = this.getTotalNumber();
     const cap = this.getCapacityLeft();
@@ -565,6 +606,7 @@ export class SendResourceModal extends LitElement {
             ${this.renderHeader()} ${this.renderAvailable()}
             ${!this.isTargetAlive() ? this.renderDeadNote() : html``}
             ${this.renderPresets(percent)} ${this.renderSlider(percent)}
+            ${this.renderExactAmount()}
             ${
               this.mode === "troops" ? this.renderCapacityNote(allowed) : html``
             }

@@ -7,7 +7,10 @@ import { SendTerraformIntentEvent } from "../Transport";
 import { translateText } from "../Utils";
 import { GameView } from "../view";
 import {
+  bindBrushSize,
+  brushSizeRow,
   createToolPanel,
+  forEachTileAlongStroke,
   MapEditOverlay,
   markChosen,
   toolButton,
@@ -25,6 +28,8 @@ const TERRAINS: Terrain[] = ["water", "plains", "highland", "mountain"];
 const TOOLS: Tool[] = [...TERRAINS, "move"];
 // The most tiles one stroke sends.
 const MAX_STROKE = 200_000;
+// The widest brush, in tiles.
+const MAX_DIAMETER = 201;
 
 const PREVIEW: Record<Terrain, string> = {
   water: "rgba(59, 130, 246, 0.6)",
@@ -42,7 +47,10 @@ export class TerraformController implements Controller {
   private stroke = new Set<TileRef>();
   private tool: Tool = "plains";
   private terrain: Terrain = "plains";
-  private radius = 4;
+  // Brush size in tiles across.
+  private diameter = 9;
+  // The tile the brush was last at in this stroke.
+  private last: { x: number; y: number } | null = null;
 
   private overlay: MapEditOverlay;
   private panel: HTMLDivElement | null = null;
@@ -92,10 +100,7 @@ export class TerraformController implements Controller {
         ${TERRAINS.map((t) => toolButton(t, translateText(`terraform.${t}`))).join("")}
         ${toolButton("move", translateText("secession.move_map"))}
       </div>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:8px">
-        ${translateText("secession.brush")}
-        <input data-id="radius" type="range" min="1" max="30" value="${this.radius}" style="flex:1">
-      </label>
+      ${brushSizeRow(this.diameter, MAX_DIAMETER)}
       <div style="margin-top:6px;color:#94a3b8;font-size:12px">${translateText("terraform.hint")}</div>
       <div style="display:flex;gap:6px;margin-top:8px">
         ${toolButton("done", translateText("terraform.done"))}
@@ -105,11 +110,7 @@ export class TerraformController implements Controller {
       if (id === "done") this.close();
       else if (TOOLS.includes(id as Tool)) this.setTool(id as Tool);
     });
-    panel
-      .querySelector<HTMLInputElement>('[data-id="radius"]')!
-      .addEventListener("input", (ev) => {
-        this.radius = Number((ev.target as HTMLInputElement).value);
-      });
+    bindBrushSize(panel, MAX_DIAMETER, (d) => (this.diameter = d));
     document.body.appendChild(panel);
     this.panel = panel;
   }
@@ -131,22 +132,19 @@ export class TerraformController implements Controller {
 
   private brushAt(screenX: number, screenY: number) {
     const c = this.overlay.toWorld(screenX, screenY);
-    const r = this.radius;
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (dx * dx + dy * dy > r * r) continue;
-        const x = c.x + dx;
-        const y = c.y + dy;
-        if (!this.game.isValidCoord(x, y)) continue;
-        const t = this.game.ref(x, y);
-        if (this.stroke.size < MAX_STROKE && this.paintable(t)) {
-          this.stroke.add(t);
-        }
+    const from = this.last;
+    this.last = { x: c.x, y: c.y };
+    forEachTileAlongStroke(from, c, this.diameter, (x, y) => {
+      if (!this.game.isValidCoord(x, y)) return;
+      const t = this.game.ref(x, y);
+      if (this.stroke.size < MAX_STROKE && this.paintable(t)) {
+        this.stroke.add(t);
       }
-    }
+    });
   }
 
   private send() {
+    this.last = null;
     const tiles = [...this.stroke].filter((t) => this.paintable(t));
     this.stroke = new Set();
     if (tiles.length === 0) return;
@@ -160,6 +158,6 @@ export class TerraformController implements Controller {
       [...this.stroke].map((t) => ({ x: this.game.x(t), y: this.game.y(t) })),
     );
     if (this.tool !== "move")
-      this.overlay.strokeBrush(ctx, this.radius, "#fff");
+      this.overlay.strokeBrush(ctx, this.diameter, "#fff");
   }
 }

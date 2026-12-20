@@ -119,8 +119,15 @@ export class AttackExecution implements Execution {
         targetPlayer.type() !== PlayerType.Bot &&
         this._owner.type() !== PlayerType.Bot
       ) {
-        // Don't let bots embargo since they can't trade anyway.
-        targetPlayer.addEmbargo(this._owner, true);
+        // Only an attack between two humans stops their trade on its own:
+        // nations keep trading through a fight (NationExecution decides),
+        // and a temporary embargo is lifted only by an alliance.
+        if (
+          targetPlayer.type() === PlayerType.Human &&
+          this._owner.type() === PlayerType.Human
+        ) {
+          targetPlayer.addEmbargo(this._owner, true);
+        }
         this.rejectIncomingAllianceRequests(targetPlayer);
       }
     }

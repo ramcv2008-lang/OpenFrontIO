@@ -212,13 +212,19 @@ export class MapEditOverlay {
     ctx.stroke();
   }
 
-  /** The brush circle under the pointer. */
-  strokeBrush(ctx: CanvasRenderingContext2D, radius: number, color: string) {
+  /** The brush circle under the pointer, `diameter` tiles across. */
+  strokeBrush(ctx: CanvasRenderingContext2D, diameter: number, color: string) {
     if (this.hover === null || this.panning) return;
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(this.hover.x, this.hover.y, (radius + 0.5) * this.scale(), 0, 7);
+    ctx.arc(
+      this.hover.x,
+      this.hover.y,
+      Math.max(2, (diameter / 2) * this.scale()),
+      0,
+      7,
+    );
     ctx.stroke();
   }
 }
@@ -322,4 +328,88 @@ export function markChosen(
     b.style.background = id === chosen ? "#e2e8f0" : "#1f2937";
     b.style.color = id === chosen ? "#111827" : "#fff";
   });
+}
+
+/**
+ * Calls `visit` for each tile of a round brush `diameter` tiles across,
+ * centred on tile (cx, cy). A diameter of 1 is a single tile.
+ */
+export function forEachTileInBrush(
+  cx: number,
+  cy: number,
+  diameter: number,
+  visit: (x: number, y: number) => void,
+) {
+  const half = diameter / 2;
+  const reach = Math.ceil(half);
+  const limit = half * half;
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      if (dx * dx + dy * dy <= limit) visit(cx + dx, cy + dy);
+    }
+  }
+}
+
+/**
+ * A brush size row: a slider and a box to type the size, in tiles across.
+ * Bind it with bindBrushSize().
+ */
+export function brushSizeRow(diameter: number, max: number): string {
+  return `
+    <label data-id="brush-row" style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      ${translateText("map_tools.brush_size")}
+      <input data-id="brush-slider" type="range" min="1" max="${max}" value="${diameter}" style="flex:1;min-width:60px">
+      <input data-id="brush-box" type="number" min="1" max="${max}" value="${diameter}" style="width:72px;padding:3px 6px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#fff">
+      <span style="color:#94a3b8;font-size:12px">${translateText("map_tools.tiles")}</span>
+    </label>`;
+}
+
+export function bindBrushSize(
+  panel: HTMLElement,
+  max: number,
+  onChange: (diameter: number) => void,
+) {
+  const slider = panel.querySelector<HTMLInputElement>(
+    '[data-id="brush-slider"]',
+  )!;
+  const box = panel.querySelector<HTMLInputElement>('[data-id="brush-box"]')!;
+  slider.addEventListener("input", () => {
+    box.value = slider.value;
+    onChange(Number(slider.value));
+  });
+  box.addEventListener("input", () => {
+    const typed = Math.floor(Number(box.value));
+    if (!Number.isFinite(typed) || typed < 1) return;
+    const d = Math.min(max, typed);
+    slider.value = String(d);
+    onChange(d);
+  });
+  box.addEventListener("change", () => {
+    box.value = slider.value;
+  });
+}
+
+/**
+ * Stamps the brush along the straight line from tile `from` to tile `to`,
+ * so a fast drag leaves no gaps between pointer events.
+ */
+export function forEachTileAlongStroke(
+  from: { x: number; y: number } | null,
+  to: { x: number; y: number },
+  diameter: number,
+  visit: (x: number, y: number) => void,
+) {
+  if (from === null) {
+    forEachTileInBrush(to.x, to.y, diameter, visit);
+    return;
+  }
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const spacing = Math.max(1, diameter / 3);
+  const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / spacing));
+  for (let i = 1; i <= steps; i++) {
+    const x = Math.round(from.x + (dx * i) / steps);
+    const y = Math.round(from.y + (dy * i) / steps);
+    forEachTileInBrush(x, y, diameter, visit);
+  }
 }

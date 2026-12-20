@@ -314,6 +314,17 @@ export class PlayerPanel extends LitElement implements Controller {
     this.requestUpdate();
   }
 
+  /** Opens the "send troops" window, where an exact amount can be typed. */
+  public openSendTroopsModal(
+    actions: PlayerActions,
+    tile: TileRef,
+    target: PlayerView,
+    suppressNextHide = true,
+  ) {
+    this.openSendGoldModal(actions, tile, target, suppressNextHide);
+    this.sendMode = "troops";
+  }
+
   public hide() {
     this.pendingOpenRequest = null;
     this.suppressNextHide = false;

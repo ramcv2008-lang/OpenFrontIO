@@ -5,8 +5,8 @@ import { RetreatExecution } from "@openfront/engine/execution/RetreatExecution";
 import { Game, Player } from "@openfront/engine/game/Game";
 import { playerInfo, setup } from "./util/Setup";
 
-// Nations stay open to trade with anyone they are not actively fighting,
-// on every difficulty, however bad the relation is.
+// Nations always trade with humans, on every difficulty, however bad the
+// relation is. Between nations, trade stops only while they fight.
 
 let game: Game;
 let human: Player;
@@ -51,19 +51,42 @@ describe("Nation trade embargoes", () => {
     expect(nation.hasEmbargoAgainst(human)).toBe(false);
   });
 
-  test("embargoes while being attacked, and lifts it after the attack ends", () => {
-    game.addExecution(new AttackExecution(50_000, human, nation.id()));
+  test("keeps trading with a human through a war, both ways", () => {
+    game.addExecution(new AttackExecution(50_000, nation, human.id()));
     game.executeNextTick();
     game.executeNextTick();
-    expect(human.outgoingAttacks().length).toBeGreaterThan(0);
-    handleEmbargoes();
-    expect(nation.hasEmbargoAgainst(human)).toBe(true);
-
-    for (const attack of human.outgoingAttacks())
-      game.addExecution(new RetreatExecution(human, attack.id()));
-    for (let i = 0; i < 30; i++) game.executeNextTick();
-    expect(human.outgoingAttacks()).toHaveLength(0);
+    expect(nation.outgoingAttacks().length).toBeGreaterThan(0);
+    game.addExecution(new AttackExecution(20_000, human, nation.id()));
+    game.executeNextTick();
+    game.executeNextTick();
     handleEmbargoes();
     expect(nation.hasEmbargoAgainst(human)).toBe(false);
+    // Being attacked by a nation no longer blocks the human's own trade.
+    expect(human.hasEmbargoAgainst(nation)).toBe(false);
+    expect(human.canTrade(nation)).toBe(true);
+  });
+
+  test("still embargoes another nation while fighting it", async () => {
+    game = await setup("plains", { difficulty: Difficulty.Impossible }, [
+      playerInfo("a", PlayerType.Nation),
+      playerInfo("b", PlayerType.Nation),
+    ]);
+    const a = game.player("a");
+    nation = game.player("b");
+    conquerRows(a, 0);
+    conquerRows(nation, 5);
+    for (const p of [a, nation]) p.addTroops(100_000);
+    while (game.inSpawnPhase()) game.executeNextTick();
+    game.addExecution(new AttackExecution(50_000, a, nation.id()));
+    game.executeNextTick();
+    game.executeNextTick();
+    handleEmbargoes();
+    expect(nation.hasEmbargoAgainst(a)).toBe(true);
+
+    for (const attack of a.outgoingAttacks())
+      game.addExecution(new RetreatExecution(a, attack.id()));
+    for (let i = 0; i < 30; i++) game.executeNextTick();
+    handleEmbargoes();
+    expect(nation.hasEmbargoAgainst(a)).toBe(false);
   });
 });

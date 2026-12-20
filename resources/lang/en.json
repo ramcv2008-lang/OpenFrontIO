@@ -3594,7 +3594,8 @@
     "aria_slider": "Troops slider",
     "available_tooltip": "Your current available troops",
     "capacity_note": "Receiver can accept only {amount} right now.",
-    "title_with_name": "Send Troops to {name}"
+    "title_with_name": "Send Troops to {name}",
+    "exact_amount": "Exact amount"
   },
   "single_modal": {
     "max_timer_invalid": "Please enter a valid max timer value (1-120 minutes)",
@@ -4445,7 +4446,10 @@
     "hint": "The game is paused. Scroll to zoom. Drag with the right mouse button to move the map.",
     "outline": "Outline",
     "clear": "Clear",
-    "outline_hint": "Draw a loop around the land with the left mouse button. Everything inside is added. Scroll to zoom, right drag to move the map."
+    "outline_hint": "Draw a loop around the land with the left mouse button. The loop and everything inside it are added. Scroll to zoom, right drag to move the map.",
+    "outline_line": "Thin line",
+    "outline_brush": "Brush line",
+    "title_pick": "New country: paint on the country it breaks away from"
   },
   "terraform": {
     "menu": "Terraform",
@@ -4466,6 +4470,8 @@
     "done": "Buildings inside the loop were removed."
   },
   "map_tools": {
-    "drag_panel": "Drag to move this box"
+    "drag_panel": "Drag to move this box",
+    "brush_size": "Brush size",
+    "tiles": "tiles across"
   }
 }

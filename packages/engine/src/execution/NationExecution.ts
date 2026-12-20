@@ -333,6 +333,7 @@ export class NationExecution implements Execution {
       this.player,
       this.emojiBehavior,
     );
+    this.allianceBehavior.friendlyToHumans = this.restrained;
     this.warshipBehavior = new NationWarshipBehavior(
       this.random,
       this.mg,
@@ -440,11 +441,13 @@ export class NationExecution implements Execution {
         return;
       }
 
-      // Nations stay open to trade unless they are actively fighting the
-      // other player (an attack in either direction is under way).
+      // Nations always trade with humans, whatever the difficulty and
+      // however large the human has grown. With other nations they stay open
+      // to trade unless the two are actively fighting.
       const fighting =
-        player.incomingAttacks().some((a) => a.attacker() === other) ||
-        player.outgoingAttacks().some((a) => a.target() === other);
+        other.type() !== PlayerType.Human &&
+        (player.incomingAttacks().some((a) => a.attacker() === other) ||
+          player.outgoingAttacks().some((a) => a.target() === other));
       if (fighting && !player.hasEmbargoAgainst(other)) {
         player.addEmbargo(other, false);
       } else if (!fighting && player.hasEmbargoAgainst(other)) {
@@ -551,6 +554,7 @@ export class NationExecution implements Execution {
     this.emojiBehavior = emoji;
     this.mirvBehavior = mirv;
     this.allianceBehavior = alliance;
+    alliance.friendlyToHumans = this.restrained;
     this.warshipBehavior = warship;
     this.attackBehavior = attack;
     this.nukeBehavior = nuke;
