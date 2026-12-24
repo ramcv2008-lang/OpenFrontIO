@@ -35,6 +35,7 @@ import {
   SecessionExecution,
 } from "./SecessionExecution";
 import { SpawnExecution } from "./SpawnExecution";
+import { SwitchCountryExecution } from "./SwitchCountryExecution";
 import { TargetPlayerExecution } from "./TargetPlayerExecution";
 import { TerraformExecution } from "./TerraformExecution";
 import { TransportShipExecution } from "./TransportShipExecution";
@@ -136,6 +137,12 @@ export class Executor {
         );
       case "creative_build":
         return new CreativeBuildExecution(player, intent.unit, intent.tile);
+      case "switch_country":
+        return new SwitchCountryExecution(
+          player,
+          intent.targetID,
+          this.gameID_,
+        );
       case "clear_structures":
         return new ClearStructuresExecution(player, intent.outline);
       case "terraform":

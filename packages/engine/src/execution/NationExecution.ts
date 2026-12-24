@@ -74,6 +74,10 @@ export class NationExecution implements Execution {
     // nations, but attacks a third as often and never nukes. Between its own
     // attacks it still strikes back at whoever attacks it.
     private restrained = false,
+    // The country the human first played, once they switched to another:
+    // it builds and defends itself, strikes back when attacked, but starts
+    // no wars and does not expand by force. It stays friendly to humans.
+    private defensive = false,
   ) {
     this.random = new PseudoRandom(
       simpleHash(nation.playerInfo.id) + simpleHash(gameID),
@@ -221,7 +225,10 @@ export class NationExecution implements Execution {
 
     if (!this.behaviorsInitialized) {
       this.initializeBehaviors();
-      this.attackBehavior.forceSendAttack(this.mg.terraNullius());
+      // A defensive country does not open with a land grab.
+      if (!this.defensive) {
+        this.attackBehavior.forceSendAttack(this.mg.terraNullius());
+      }
       return;
     }
 
@@ -240,7 +247,7 @@ export class NationExecution implements Execution {
     }
 
     this.attackBehavior.followUpLandings();
-    this.attackBehavior.strikeIdleSpawn();
+    if (!this.defensive) this.attackBehavior.strikeIdleSpawn();
     this.nukeBehavior.followUpStrikes();
     this.structureBehavior.upgradeSamsAgainstHydros();
 
@@ -266,17 +273,22 @@ export class NationExecution implements Execution {
     this.updateRelationsFromEmbargos();
     this.allianceBehavior.handleAllianceRequests();
     this.allianceBehavior.handleAllianceExtensionRequests();
-    if (!this.restrained) this.mirvBehavior.considerMIRV();
+    const calm = this.restrained || this.defensive;
+    if (!calm) this.mirvBehavior.considerMIRV();
     this.structureBehavior.handleStructures();
     this.warshipBehavior.maybeSpawnWarship();
     this.handleEmbargoesToHostileNations();
-    if (!this.restrained || this.random.chance(3)) {
+    if (this.defensive) {
+      // Only now and then grows a little into land nobody owns.
+      this.strikeBack();
+      if (this.random.chance(10)) this.attackBehavior.expandIntoFreeLand();
+    } else if (!this.restrained || this.random.chance(3)) {
       this.attackBehavior.maybeAttack();
     } else {
       this.strikeBack();
     }
     this.warshipBehavior.counterWarshipInfestation();
-    if (!this.restrained) this.nukeBehavior.maybeSendNuke();
+    if (!calm) this.nukeBehavior.maybeSendNuke();
   }
 
   private strikeBack(): void {
@@ -308,6 +320,10 @@ export class NationExecution implements Execution {
     return this.restrained;
   }
 
+  isDefensive(): boolean {
+    return this.defensive;
+  }
+
   private initializeBehaviors(): void {
     if (this.player === null) throw new Error("Player not initialized");
 
@@ -333,7 +349,7 @@ export class NationExecution implements Execution {
       this.player,
       this.emojiBehavior,
     );
-    this.allianceBehavior.friendlyToHumans = this.restrained;
+    this.allianceBehavior.friendlyToHumans = this.restrained || this.defensive;
     this.warshipBehavior = new NationWarshipBehavior(
       this.random,
       this.mg,
@@ -484,6 +500,7 @@ export class NationExecution implements Execution {
       embargoMalusApplied: [...this.embargoMalusApplied],
       spawnExecAdded: this.spawnExecAdded,
       restrained: this.restrained,
+      defensive: this.defensive,
       behaviors: this.behaviorsInitialized
         ? {
             emoji: this.emojiBehavior.snapshot(w),
@@ -523,6 +540,7 @@ export class NationExecution implements Execution {
     this.embargoMalusApplied = new Set(s.embargoMalusApplied);
     this.spawnExecAdded = s.spawnExecAdded;
     this.restrained = s.restrained ?? s.passive ?? false;
+    this.defensive = s.defensive ?? false;
     this.behaviorsInitialized = s.behaviors !== null;
     const b = s.behaviors;
     const player = this.player;
@@ -554,7 +572,7 @@ export class NationExecution implements Execution {
     this.emojiBehavior = emoji;
     this.mirvBehavior = mirv;
     this.allianceBehavior = alliance;
-    alliance.friendlyToHumans = this.restrained;
+    alliance.friendlyToHumans = this.restrained || this.defensive;
     this.warshipBehavior = warship;
     this.attackBehavior = attack;
     this.nukeBehavior = nuke;
@@ -582,6 +600,7 @@ const NationStateSchema = z.object({
   // Older records of breakaway nations used "passive".
   passive: z.boolean().optional(),
   restrained: z.boolean().optional(),
+  defensive: z.boolean().optional(),
   behaviors: z
     .object({
       emoji: VersionedSchema,

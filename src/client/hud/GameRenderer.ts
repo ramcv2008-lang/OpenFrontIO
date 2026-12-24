@@ -12,6 +12,7 @@ import { MapLayerController } from "../controllers/MapLayerController";
 import { SecessionPaintController } from "../controllers/SecessionPaintController";
 import { SoundEffectController } from "../controllers/SoundEffectController";
 import { StructureHighlightController } from "../controllers/StructureHighlightController";
+import { SwitchCountryController } from "../controllers/SwitchCountryController";
 import { TerraformController } from "../controllers/TerraformController";
 import { TroopBarController } from "../controllers/TroopBarController";
 import { UniversalBuildController } from "../controllers/UniversalBuildController";
@@ -349,8 +350,9 @@ export function createRenderer(
     new TerraformController(game, eventBus, transformHandler),
     new ClearStructuresController(game, eventBus, transformHandler),
     new UniversalBuildController(game, eventBus, transformHandler),
-    new CreativeModeController(eventBus),
+    new CreativeModeController(eventBus, game),
     new TroopBarController(game),
+    new SwitchCountryController(game, eventBus, transformHandler),
     new InvasionPathController(game, eventBus, transformHandler, uiState),
     new BuildPreviewController(
       game,

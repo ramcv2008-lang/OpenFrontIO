@@ -647,7 +647,14 @@ export interface Game extends GameLike {
     localClientID: ClientID,
     identity?: PlayerIdentity,
   ): void;
-  convertHumanToNation(player: Player | PlayerID, gameID: GameID): Execution;
+  convertHumanToNation(
+    player: Player | PlayerID,
+    gameID: GameID,
+    defensive?: boolean,
+  ): Execution;
+  /** The country the human first spawned as, once they have switched. */
+  homePlayerID(): PlayerID | null;
+  setHomePlayerID(id: PlayerID): void;
   clearHumanPlayer(player: Player | PlayerID): void;
   clearOtherHumans(keptPlayer: Player | PlayerID): void;
   applySingleplayerConfig(difficulty?: Difficulty): void;

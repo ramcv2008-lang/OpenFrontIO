@@ -109,7 +109,7 @@ export function applyUnitUpdateInPlace(target: UnitState, u: UnitUpdate): void {
   target.samUpgradeDuration = u.samUpgrade?.duration ?? null;
 }
 
-function gamePlayerTypeToEnum(t: PlayerType): PlayerTypeEnum {
+export function gamePlayerTypeToEnum(t: PlayerType): PlayerTypeEnum {
   switch (t) {
     case PlayerType.Human:
       return PlayerTypeEnum.Human;

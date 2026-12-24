@@ -333,7 +333,12 @@ export class GameView implements GameLike {
       // Replace the local player's name/displayName with their own stored values.
       // This way the user does not know they are being censored. clientID is
       // static — present only on first emission — so this branch only runs once.
-      if (pu.clientID !== undefined && pu.clientID === this._myClientID) {
+      // A country taken over mid-game (switching countries) keeps its name.
+      if (
+        existing === undefined &&
+        pu.clientID !== undefined &&
+        pu.clientID === this._myClientID
+      ) {
         pu.name = this._myUsername;
         pu.displayName = myDisplayName;
         pu.clanTag = this._myClanTag;
@@ -411,7 +416,10 @@ export class GameView implements GameLike {
     applyPackedAttackTroops(gu.packedAttackUpdates, stateOf);
 
     if (this._myClientID) {
-      this._myPlayer ??= this.playerByClientID(this._myClientID);
+      // Re-resolved when the player switches to another country.
+      if (this._myPlayer?.clientID() !== this._myClientID) {
+        this._myPlayer = this.playerByClientID(this._myClientID);
+      }
     }
 
     for (const unit of this._units.values()) {

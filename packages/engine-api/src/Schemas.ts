@@ -46,6 +46,7 @@ export type Intent =
   | TerraformIntent
   | ClearStructuresIntent
   | CreativeBuildIntent
+  | SwitchCountryIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -64,6 +65,7 @@ export type EmbargoAllIntent = z.infer<typeof EmbargoAllIntentSchema>;
 export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
 export type TerraformIntent = z.infer<typeof TerraformIntentSchema>;
 export type CreativeBuildIntent = z.infer<typeof CreativeBuildIntentSchema>;
+export type SwitchCountryIntent = z.infer<typeof SwitchCountryIntentSchema>;
 export type ClearStructuresIntent = z.infer<typeof ClearStructuresIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
@@ -554,6 +556,13 @@ export const CreativeBuildIntentSchema = z.object({
   tile: zb.uint(),
 });
 
+// Singleplayer: the player takes over another country. The country they
+// leave is run by the computer again.
+export const SwitchCountryIntentSchema = z.object({
+  type: z.literal("switch_country"),
+  targetID: MappedID,
+});
+
 export const EmbargoAllIntentSchema = z.object({
   type: z.literal("embargo_all"),
   action: z.union([z.literal("start"), z.literal("stop")]),
@@ -797,6 +806,7 @@ export const IntentSchema = z.compile(
     TerraformIntentSchema,
     ClearStructuresIntentSchema,
     CreativeBuildIntentSchema,
+    SwitchCountryIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,

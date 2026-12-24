@@ -122,12 +122,9 @@ export class TerraformController implements Controller {
     if (this.panel) markChosen(this.panel, TOOLS, tool);
   }
 
-  /** Whether the brush may take tile `t`: own land, free land or water. */
+  /** Whether the brush may take tile `t`: any land or water. */
   private paintable(t: TileRef): boolean {
-    if (this.game.isLand(t) && this.game.isImpassable(t)) return false;
-    const owner = this.game.owner(t);
-    if (!owner.isPlayer()) return true;
-    return owner === this.game.myPlayer();
+    return !(this.game.isLand(t) && this.game.isImpassable(t));
   }
 
   private brushAt(screenX: number, screenY: number) {

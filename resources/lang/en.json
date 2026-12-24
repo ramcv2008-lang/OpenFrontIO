@@ -3997,6 +3997,15 @@
     "none": "You don't have an active subscription.",
     "title": "Your Subscription"
   },
+  "switch_country": {
+    "done": "You now play as {name}.",
+    "hint": "Click any country to take it over. The country you leave is run by the computer. Your first country turns defensive: it holds its land and fights back, but starts no wars.",
+    "menu": "Play as another country",
+    "none": "Click a country's land.",
+    "pick": "Pick a country",
+    "play_as": "Play as {name}",
+    "title": "Play as another country"
+  },
   "tab_attention": {
     "pick_spawn": "Choose your spawn!",
     "starting": "Game starting!"
@@ -4016,12 +4025,12 @@
   "terraform": {
     "done": "Done",
     "highland": "Hills",
-    "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. New land from the sea is yours; land turned to water is lost.",
+    "hint": "The game is paused. Left drag paints, letting go applies it. Scroll zooms, right drag moves the map. Works on anyone's land. New land from the sea is unclaimed; land turned to water loses its owner and buildings.",
     "menu": "Terraform",
     "mountain": "Mountains",
     "plains": "Plains",
     "setting": "Creative mode (terraform, new countries, remove and place buildings)",
-    "title": "Terraform: paint your land, free land or the sea",
+    "title": "Terraform: paint any land or the sea",
     "water": "Water"
   },
   "territory_patterns": {

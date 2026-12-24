@@ -42,6 +42,7 @@ import {
 import { ShellExecutionSnapshot } from "../execution/ShellExecution";
 import { SpawnExecutionSnapshot } from "../execution/SpawnExecution";
 import { SpawnTimerExecutionSnapshot } from "../execution/SpawnTimerExecution";
+import { SwitchCountryExecutionSnapshot } from "../execution/SwitchCountryExecution";
 import { TargetPlayerExecutionSnapshot } from "../execution/TargetPlayerExecution";
 import { TerraformExecutionSnapshot } from "../execution/TerraformExecution";
 import { TradeShipExecutionSnapshot } from "../execution/TradeShipExecution";
@@ -76,6 +77,7 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   TerraformExecutionSnapshot,
   ClearStructuresExecutionSnapshot,
   CreativeBuildExecutionSnapshot,
+  SwitchCountryExecutionSnapshot,
   DefensePostExecutionSnapshot,
   GarrisonExecutionSnapshot,
   DeleteUnitExecutionSnapshot,

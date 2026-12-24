@@ -168,6 +168,7 @@ export class GameImpl implements Game {
 
   // Used to assign unique IDs to each new alliance
   private nextAllianceID: number = 0;
+  private _homePlayerID: PlayerID | null = null;
 
   private _mirvsLaunched = 0;
   private shipStaggers = { tradeShip: 0, transportShip: 0 };
@@ -936,7 +937,19 @@ export class GameImpl implements Game {
     this._humans = this._humans.filter((h) => h.id === target.id());
   }
 
-  convertHumanToNation(player: Player | PlayerID, gameID: GameID): Execution {
+  homePlayerID(): PlayerID | null {
+    return this._homePlayerID;
+  }
+
+  setHomePlayerID(id: PlayerID): void {
+    this._homePlayerID = id;
+  }
+
+  convertHumanToNation(
+    player: Player | PlayerID,
+    gameID: GameID,
+    defensive = false,
+  ): Execution {
     const target = typeof player === "string" ? this.player(player) : player;
     this.clearHumanPlayer(target);
 
@@ -949,7 +962,7 @@ export class GameImpl implements Game {
     const nation = new Nation(spawnCell, target.info());
     this._nations.push(nation);
 
-    const nationExec = new NationExecution(gameID, nation);
+    const nationExec = new NationExecution(gameID, nation, false, defensive);
     this.addExecution(nationExec);
     return nationExec;
   }
@@ -1814,6 +1827,7 @@ export class GameImpl implements Game {
       nextPlayerID: this.nextPlayerID,
       nextUnitID: this._nextUnitID,
       nextAllianceID: this.nextAllianceID,
+      homePlayerID: this._homePlayerID,
       units: [...this._unitMap.values()].map((u) => w.unit(u)),
       planDrivenUnitIds: [...this.planDrivenUnitIds],
       unitGrid: this.unitGrid.snapshot((u) => w.unit(u)),
@@ -1873,6 +1887,7 @@ export class GameImpl implements Game {
     this.nextPlayerID = s.nextPlayerID;
     this._nextUnitID = s.nextUnitID;
     this.nextAllianceID = s.nextAllianceID;
+    this._homePlayerID = s.homePlayerID ?? null;
     this._unitMap = new Map(
       s.units.map((i) => {
         const u = r.unit(i);
@@ -2117,6 +2132,7 @@ export const GameSnapshot = snapshotType({
     nextPlayerID: zInt(),
     nextUnitID: zInt(),
     nextAllianceID: zInt(),
+    homePlayerID: z.string().nullable().optional(),
     units: z.array(zRef()),
     planDrivenUnitIds: z.array(zInt()),
     unitGrid: z.array(z.array(z.tuple([UnitTypeSchema, z.array(zRef())]))),

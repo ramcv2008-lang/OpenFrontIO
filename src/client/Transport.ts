@@ -219,6 +219,11 @@ export class SendCreativeBuildIntentEvent implements GameEvent {
   ) {}
 }
 
+/** Singleplayer: take over another country. */
+export class SendSwitchCountryIntentEvent implements GameEvent {
+  constructor(public readonly targetID: PlayerID) {}
+}
+
 /** Removes every building inside the outline [x0, y0, x1, y1, ...]. */
 export class SendClearStructuresIntentEvent implements GameEvent {
   constructor(public readonly outline: number[]) {}
@@ -398,6 +403,9 @@ export class Transport {
     this.subscribe(SendSecedeIntentEvent, (e) => this.onSendSecedeIntent(e));
     this.subscribe(SendCreativeBuildIntentEvent, (e) =>
       this.sendIntent({ type: "creative_build", unit: e.unit, tile: e.tile }),
+    );
+    this.subscribe(SendSwitchCountryIntentEvent, (e) =>
+      this.sendIntent({ type: "switch_country", targetID: e.targetID }),
     );
     this.subscribe(SendClearStructuresIntentEvent, (e) =>
       this.sendIntent({ type: "clear_structures", outline: e.outline }),

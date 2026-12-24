@@ -13,8 +13,8 @@ import {
 import { Game, Player } from "@openfront/engine/game/Game";
 import { playerInfo, setup } from "./util/Setup";
 
-// The player reshapes the terrain mid-game: their own land, unowned land and
-// water, never someone else's land. The map is 16x16, land on the left half
+// The player reshapes the terrain mid-game on any land or water, whoever
+// owns it. New land out of the sea is unclaimed. The map is 16x16, land on the left half
 // (x < 8) and ocean on the right.
 
 let game: Game;
@@ -52,12 +52,18 @@ describe("Terraform", () => {
     expect(game.terrainType(t)).toBe(TerrainType.Highland);
   });
 
-  test("never touches another player's land", async () => {
+  test("reshapes another player's land too", async () => {
     await start(true);
+    const hill = game.ref(2, 13);
+    terraform([hill], "mountain");
+    expect(game.terrainType(hill)).toBe(TerrainType.Mountain);
+    expect(game.owner(hill)).toBe(nation);
     const t = game.ref(2, 12);
+    nation.buildUnit(UnitType.City, t, {});
     terraform([t], "water");
-    expect(game.isLand(t)).toBe(true);
-    expect(game.owner(t)).toBe(nation);
+    expect(game.isLand(t)).toBe(false);
+    expect(game.hasOwner(t)).toBe(false);
+    expect(nation.units(UnitType.City)).toHaveLength(0);
   });
 
   test("does nothing when the game does not allow it", async () => {
@@ -67,14 +73,14 @@ describe("Terraform", () => {
     expect(game.isLand(t)).toBe(true);
   });
 
-  test("new land out of the sea is the player's", async () => {
+  test("new land out of the sea is unclaimed", async () => {
     await start(true);
     const tiles = [game.ref(8, 2), game.ref(9, 2)];
     expect(tiles.every((t) => !game.isLand(t))).toBe(true);
     terraform(tiles, "plains");
     for (const t of tiles) {
       expect(game.isLand(t)).toBe(true);
-      expect(game.owner(t)).toBe(human);
+      expect(game.hasOwner(t)).toBe(false);
     }
     expect(game.isShore(game.ref(9, 2))).toBe(true);
   });
@@ -92,14 +98,14 @@ describe("Terraform", () => {
     expect(game.isShore(game.ref(2, 3))).toBe(true);
   });
 
-  test("leaves tiles with another player's units alone", async () => {
+  test("new land over a ship removes the ship", async () => {
     await start(true);
     const sea = game.ref(12, 12);
     nation.buildUnit(UnitType.Warship, sea, { patrolTile: sea });
     terraform([sea, game.ref(12, 11)], "plains");
-    expect(game.isLand(sea)).toBe(false);
-    expect(game.isLand(game.ref(12, 11))).toBe(true);
-    expect(nation.units(UnitType.Warship)).toHaveLength(1);
+    expect(game.isLand(sea)).toBe(true);
+    expect(game.hasOwner(sea)).toBe(false);
+    expect(nation.units(UnitType.Warship)).toHaveLength(0);
   });
 
   test("removes every building inside a drawn outline, and only those", async () => {

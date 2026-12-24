@@ -1,9 +1,12 @@
+import { GameType } from "@openfront/engine-api/game/GameTypes";
 import { EventBus, GameEvent } from "@openfront/shared/EventBus";
 import { Controller } from "../Controller";
 import { CloseViewEvent } from "../InputHandler";
 import { translateText } from "../Utils";
+import { GameView } from "../view/GameView";
 import { StartClearStructuresEvent } from "./ClearStructuresController";
 import { StartSecessionPaintEvent } from "./SecessionPaintController";
+import { StartSwitchCountryEvent } from "./SwitchCountryController";
 import { StartTerraformEvent } from "./TerraformController";
 import { StartUniversalBuildEvent } from "./UniversalBuildController";
 
@@ -12,7 +15,12 @@ export class CreativeModeEvent implements GameEvent {
   constructor(public readonly on: boolean) {}
 }
 
-const TOOLS: { id: string; label: string; start: () => GameEvent }[] = [
+const TOOLS: {
+  id: string;
+  label: string;
+  start: () => GameEvent;
+  singleplayerOnly?: boolean;
+}[] = [
   {
     id: "terraform",
     label: "terraform.menu",
@@ -33,6 +41,12 @@ const TOOLS: { id: string; label: string; start: () => GameEvent }[] = [
     label: "universal_build.menu",
     start: () => new StartUniversalBuildEvent(),
   },
+  {
+    id: "switch",
+    label: "switch_country.menu",
+    start: () => new StartSwitchCountryEvent(),
+    singleplayerOnly: true,
+  },
 ];
 
 /**
@@ -42,7 +56,16 @@ const TOOLS: { id: string; label: string; start: () => GameEvent }[] = [
 export class CreativeModeController implements Controller {
   private bar: HTMLDivElement | null = null;
 
-  constructor(private eventBus: EventBus) {}
+  constructor(
+    private eventBus: EventBus,
+    private game: GameView,
+  ) {}
+
+  private tools() {
+    const solo =
+      this.game.config().gameConfig().gameType === GameType.Singleplayer;
+    return TOOLS.filter((t) => solo || !t.singleplayerOnly);
+  }
 
   init() {
     this.eventBus.on(CreativeModeEvent, (e) => {
@@ -65,14 +88,16 @@ export class CreativeModeController implements Controller {
       "background:rgba(17,24,39,.94);box-shadow:0 6px 20px rgba(0,0,0,.5);font:14px sans-serif;color:#fff";
     bar.innerHTML = `
       <div style="font-weight:700;text-align:center">${translateText("creative.title")}</div>
-      ${TOOLS.map(
-        (t) =>
-          `<button data-id="${t.id}" style="min-height:38px;padding:4px 12px;border-radius:6px;border:1px solid #b45309;background:#1f2937;color:#fff;cursor:pointer;text-align:left">${translateText(t.label)}</button>`,
-      ).join("")}
+      ${this.tools()
+        .map(
+          (t) =>
+            `<button data-id="${t.id}" style="min-height:38px;padding:4px 12px;border-radius:6px;border:1px solid #b45309;background:#1f2937;color:#fff;cursor:pointer;text-align:left">${translateText(t.label)}</button>`,
+        )
+        .join("")}
       <div style="color:#94a3b8;font-size:11px;max-width:150px">${translateText("creative.paused_note")}</div>`;
     bar.addEventListener("click", (ev) => {
       const id = (ev.target as HTMLElement).closest("button")?.dataset.id;
-      const tool = TOOLS.find((t) => t.id === id);
+      const tool = this.tools().find((t) => t.id === id);
       if (tool === undefined) return;
       // One tool at a time.
       this.eventBus.emit(new CloseViewEvent());

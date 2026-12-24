@@ -27,21 +27,18 @@ export function terraformAllowed(mg: Game): boolean {
 }
 
 /**
- * Which tiles the player may reshape: their own land, unowned land and
- * water. Never another player's land, never impassable terrain.
+ * Which tiles the player may reshape: any land or water, whoever owns it.
+ * Never impassable terrain.
  */
 export function canTerraform(mg: Game, player: Player, tile: TileRef): boolean {
   if (!mg.isValidRef(tile)) return false;
-  if (mg.isLand(tile) && mg.isImpassable(tile)) return false;
-  const owner = mg.owner(tile);
-  return !owner.isPlayer() || owner === player;
+  return !(mg.isLand(tile) && mg.isImpassable(tile));
 }
 
 /**
- * Reshapes the tiles the player painted, with the scenario editor's terrain
- * edit. A tile that turns from land to water loses its owner and what
- * stands on it; one that turns from water to land becomes the player's.
- * Tiles holding another player's units are left alone.
+ * Reshapes the tiles the player painted, on anyone's land, with the scenario
+ * editor's terrain edit. A tile that turns from land to water loses its owner
+ * and whatever stands on it; one that turns from water to land is unclaimed.
  */
 export class TerraformExecution implements Execution {
   private active = true;
@@ -75,19 +72,12 @@ export class TerraformExecution implements Execution {
     if (kindChanged.size > 0) {
       const units = mg.units().filter((u) => kindChanged.has(u.tile()));
       for (const unit of units) {
-        if (unit.owner() !== this.player) {
-          kindChanged.delete(unit.tile());
-          candidates.delete(unit.tile());
-        }
-      }
-      for (const unit of units) {
-        if (unit.isActive() && kindChanged.has(unit.tile())) {
-          unit.delete(false);
-        }
+        if (unit.isActive()) unit.delete(false);
       }
       if (!toLand) {
         for (const tile of kindChanged) {
-          if (mg.owner(tile) === this.player) this.player.relinquish(tile);
+          const owner = mg.owner(tile);
+          if (owner.isPlayer()) (owner as Player).relinquish(tile);
         }
       }
     }
@@ -98,11 +88,6 @@ export class TerraformExecution implements Execution {
       tiles,
       tiles.map(() => value),
     );
-    if (toLand) {
-      for (const tile of kindChanged) {
-        if (!mg.hasOwner(tile)) this.player.conquer(tile);
-      }
-    }
     // A port needs a shore, which the edit can take away.
     for (const port of mg.units(UnitType.Port)) {
       if (!mg.isShore(port.tile())) port.delete(false);
