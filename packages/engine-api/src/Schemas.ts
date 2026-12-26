@@ -47,6 +47,13 @@ export type Intent =
   | ClearStructuresIntent
   | CreativeBuildIntent
   | SwitchCountryIntent
+  | RequestAidIntent
+  | MakePuppetIntent
+  | ReleasePuppetIntent
+  | EditCountryIntent
+  | PaintOwnerIntent
+  | SpawnCountryIntent
+  | ForceRelationIntent
   | UpgradeStructureIntent
   | DeleteUnitIntent
   | KickPlayerIntent
@@ -66,6 +73,13 @@ export type SecedeIntent = z.infer<typeof SecedeIntentSchema>;
 export type TerraformIntent = z.infer<typeof TerraformIntentSchema>;
 export type CreativeBuildIntent = z.infer<typeof CreativeBuildIntentSchema>;
 export type SwitchCountryIntent = z.infer<typeof SwitchCountryIntentSchema>;
+export type RequestAidIntent = z.infer<typeof RequestAidIntentSchema>;
+export type MakePuppetIntent = z.infer<typeof MakePuppetIntentSchema>;
+export type ReleasePuppetIntent = z.infer<typeof ReleasePuppetIntentSchema>;
+export type EditCountryIntent = z.infer<typeof EditCountryIntentSchema>;
+export type PaintOwnerIntent = z.infer<typeof PaintOwnerIntentSchema>;
+export type SpawnCountryIntent = z.infer<typeof SpawnCountryIntentSchema>;
+export type ForceRelationIntent = z.infer<typeof ForceRelationIntentSchema>;
 export type ClearStructuresIntent = z.infer<typeof ClearStructuresIntentSchema>;
 export type CancelBoatIntent = z.infer<typeof CancelBoatIntentSchema>;
 export type AllianceRequestIntent = z.infer<typeof AllianceRequestIntentSchema>;
@@ -563,6 +577,57 @@ export const SwitchCountryIntentSchema = z.object({
   targetID: MappedID,
 });
 
+// Ask a computer country for some of its troops or gold.
+export const RequestAidIntentSchema = z.object({
+  type: z.literal("request_aid"),
+  targetID: MappedID,
+  kind: z.enum(["troops", "gold"]),
+});
+
+// Make a much weaker country a puppet, or set one free.
+export const MakePuppetIntentSchema = z.object({
+  type: z.literal("make_puppet"),
+  targetID: MappedID,
+});
+export const ReleasePuppetIntentSchema = z.object({
+  type: z.literal("release_puppet"),
+  targetID: MappedID,
+});
+
+// Creative mode: rename and/or recolour a country ("#rrggbb", null keeps
+// the theme's colour).
+export const EditCountryIntentSchema = z.object({
+  type: z.literal("edit_country"),
+  targetID: MappedID,
+  name: z.string().max(40),
+  color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/)
+    .nullable(),
+});
+
+// Creative mode: painted land goes straight to a country (null frees it).
+export const PaintOwnerIntentSchema = z.object({
+  type: z.literal("paint_owner"),
+  tiles: z.array(zb.uint()).max(200_000),
+  ownerID: MappedID.nullable(),
+});
+
+// Creative mode: place a new country around a tile.
+export const SpawnCountryIntentSchema = z.object({
+  type: z.literal("spawn_country"),
+  tile: zb.uint(),
+  name: z.string().max(40),
+});
+
+// Creative mode: make two countries fight, or make peace.
+export const ForceRelationIntentSchema = z.object({
+  type: z.literal("force_relation"),
+  aID: MappedID,
+  bID: MappedID,
+  mode: z.enum(["war", "peace"]),
+});
+
 export const EmbargoAllIntentSchema = z.object({
   type: z.literal("embargo_all"),
   action: z.union([z.literal("start"), z.literal("stop")]),
@@ -807,6 +872,13 @@ export const IntentSchema = z.compile(
     ClearStructuresIntentSchema,
     CreativeBuildIntentSchema,
     SwitchCountryIntentSchema,
+    RequestAidIntentSchema,
+    MakePuppetIntentSchema,
+    ReleasePuppetIntentSchema,
+    EditCountryIntentSchema,
+    PaintOwnerIntentSchema,
+    SpawnCountryIntentSchema,
+    ForceRelationIntentSchema,
     QuickChatIntentSchema,
     AllianceExtensionIntentSchema,
     DeleteUnitIntentSchema,

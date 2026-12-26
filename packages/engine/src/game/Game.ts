@@ -341,6 +341,15 @@ export interface Player extends PlayerLike {
   /** A scenario nation a human may be assigned (docs/ScenarioEditor.md). */
   playable(): boolean;
   setPlayable(playable: boolean): void;
+  /** Creative mode: the colour chosen for this country, or null. */
+  color(): string | null;
+  setColor(color: string | null): void;
+  /** The country this one is a puppet of, or null. */
+  overlord(): Player | null;
+  setOverlord(overlord: Player | null): void;
+  /** A puppet's loyalty to its overlord, 0 to 100. */
+  loyalty(): number;
+  setLoyalty(loyalty: number): void;
 
   // State & Properties
   isAlive(): boolean;
@@ -451,6 +460,8 @@ export interface Player extends PlayerLike {
   relation(other: Player): Relation;
   allRelationsSorted(): { player: Player; relation: Relation }[];
   updateRelation(other: Player, delta: number): void;
+  /** How much this player likes `other`, from -100 to 100. */
+  opinionOf(other: Player): number;
   decayRelations(): void;
   isOnSameTeam(other: Player): boolean;
   // Either allied or on same team.

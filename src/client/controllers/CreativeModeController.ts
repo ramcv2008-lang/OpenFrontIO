@@ -5,6 +5,7 @@ import { CloseViewEvent } from "../InputHandler";
 import { translateText } from "../Utils";
 import { GameView } from "../view/GameView";
 import { StartClearStructuresEvent } from "./ClearStructuresController";
+import { StartCountryToolEvent } from "./CountryToolsController";
 import { StartSecessionPaintEvent } from "./SecessionPaintController";
 import { StartSwitchCountryEvent } from "./SwitchCountryController";
 import { StartTerraformEvent } from "./TerraformController";
@@ -40,6 +41,26 @@ const TOOLS: {
     id: "build",
     label: "universal_build.menu",
     start: () => new StartUniversalBuildEvent(),
+  },
+  {
+    id: "spawn",
+    label: "country_tools.spawn_menu",
+    start: () => new StartCountryToolEvent("spawn"),
+  },
+  {
+    id: "paint_owner",
+    label: "country_tools.paint_menu",
+    start: () => new StartCountryToolEvent("paint"),
+  },
+  {
+    id: "edit_country",
+    label: "country_tools.edit_menu",
+    start: () => new StartCountryToolEvent("edit"),
+  },
+  {
+    id: "relation",
+    label: "country_tools.relation_menu",
+    start: () => new StartCountryToolEvent("relation"),
   },
   {
     id: "switch",

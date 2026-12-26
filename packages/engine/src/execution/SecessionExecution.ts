@@ -60,6 +60,10 @@ export interface BreakawayOptions {
   parent: Player | null;
   /** The new country's name; "Free <largest parent>" when empty. */
   name?: string;
+  /** Also take land nobody owns (creative mode's "place a country"). */
+  includeFree?: boolean;
+  /** Troops the new country gets on top of those its land brings. */
+  extraTroops?: number;
 }
 
 /**
@@ -82,10 +86,14 @@ export function createBreakawayNation(
   options: BreakawayOptions,
 ): Player | null {
   const byOwner = new Map<Player, TileRef[]>();
+  const free: TileRef[] = [];
   for (const t of new Set(region)) {
     if (!mg.isLand(t)) continue;
     const o = mg.owner(t);
-    if (!o.isPlayer()) continue;
+    if (!o.isPlayer()) {
+      if (options.includeFree && !mg.isImpassable(t)) free.push(t);
+      continue;
+    }
     const owner = o as Player;
     if (options.parent !== null && owner !== options.parent) continue;
     if (!owner.isAlive()) continue;
@@ -103,7 +111,7 @@ export function createBreakawayNation(
       if (list.length === 0) byOwner.delete(owner);
     }
   }
-  let total = 0;
+  let total = free.length;
   for (const list of byOwner.values()) total += list.length;
   if (total < SECESSION_MIN_TILES) return null;
 
@@ -114,7 +122,8 @@ export function createBreakawayNation(
     }
   }
   const given = cleanCountryName(options.name);
-  const name = uniqueName(mg, given !== "" ? given : `Free ${biggest!.name()}`);
+  const fallback = biggest !== null ? `Free ${biggest.name()}` : "New Country";
+  const name = uniqueName(mg, given !== "" ? given : fallback);
 
   const random = new PseudoRandom(seed);
   let id = random.nextID();
@@ -133,8 +142,10 @@ export function createBreakawayNation(
     for (const tile of list) nation.conquer(tile);
     spawn ??= list[0];
   }
+  for (const tile of free) nation.conquer(tile);
+  spawn ??= free[0];
   nation.setSpawnTile(spawn!);
-  nation.setTroops(troops);
+  nation.setTroops(troops + (options.extraTroops ?? 0));
 
   for (const p of mg.allPlayers()) {
     if (p.type() === PlayerType.Human && p !== nation) {

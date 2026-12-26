@@ -219,6 +219,56 @@ export class SendCreativeBuildIntentEvent implements GameEvent {
   ) {}
 }
 
+/** Ask a computer country for some of its troops or gold. */
+export class SendRequestAidIntentEvent implements GameEvent {
+  constructor(
+    public readonly targetID: PlayerID,
+    public readonly kind: "troops" | "gold",
+  ) {}
+}
+
+/** Make a much weaker country a puppet (or set one free). */
+export class SendPuppetIntentEvent implements GameEvent {
+  constructor(
+    public readonly targetID: PlayerID,
+    public readonly release = false,
+  ) {}
+}
+
+/** Creative mode: rename and/or recolour a country. */
+export class SendEditCountryIntentEvent implements GameEvent {
+  constructor(
+    public readonly targetID: PlayerID,
+    public readonly name: string,
+    public readonly color: string | null,
+  ) {}
+}
+
+/** Creative mode: painted land goes to a country (null frees it). */
+export class SendPaintOwnerIntentEvent implements GameEvent {
+  constructor(
+    public readonly tiles: TileRef[],
+    public readonly ownerID: PlayerID | null,
+  ) {}
+}
+
+/** Creative mode: place a new country around a tile. */
+export class SendSpawnCountryIntentEvent implements GameEvent {
+  constructor(
+    public readonly tile: TileRef,
+    public readonly name: string,
+  ) {}
+}
+
+/** Creative mode: make two countries fight, or make peace. */
+export class SendForceRelationIntentEvent implements GameEvent {
+  constructor(
+    public readonly aID: PlayerID,
+    public readonly bID: PlayerID,
+    public readonly mode: "war" | "peace",
+  ) {}
+}
+
 /** Singleplayer: take over another country. */
 export class SendSwitchCountryIntentEvent implements GameEvent {
   constructor(public readonly targetID: PlayerID) {}
@@ -403,6 +453,45 @@ export class Transport {
     this.subscribe(SendSecedeIntentEvent, (e) => this.onSendSecedeIntent(e));
     this.subscribe(SendCreativeBuildIntentEvent, (e) =>
       this.sendIntent({ type: "creative_build", unit: e.unit, tile: e.tile }),
+    );
+    this.subscribe(SendRequestAidIntentEvent, (e) =>
+      this.sendIntent({
+        type: "request_aid",
+        targetID: e.targetID,
+        kind: e.kind,
+      }),
+    );
+    this.subscribe(SendPuppetIntentEvent, (e) =>
+      this.sendIntent({
+        type: e.release ? "release_puppet" : "make_puppet",
+        targetID: e.targetID,
+      }),
+    );
+    this.subscribe(SendEditCountryIntentEvent, (e) =>
+      this.sendIntent({
+        type: "edit_country",
+        targetID: e.targetID,
+        name: e.name,
+        color: e.color,
+      }),
+    );
+    this.subscribe(SendPaintOwnerIntentEvent, (e) =>
+      this.sendIntent({
+        type: "paint_owner",
+        tiles: e.tiles,
+        ownerID: e.ownerID,
+      }),
+    );
+    this.subscribe(SendSpawnCountryIntentEvent, (e) =>
+      this.sendIntent({ type: "spawn_country", tile: e.tile, name: e.name }),
+    );
+    this.subscribe(SendForceRelationIntentEvent, (e) =>
+      this.sendIntent({
+        type: "force_relation",
+        aID: e.aID,
+        bID: e.bID,
+        mode: e.mode,
+      }),
     );
     this.subscribe(SendSwitchCountryIntentEvent, (e) =>
       this.sendIntent({ type: "switch_country", targetID: e.targetID }),

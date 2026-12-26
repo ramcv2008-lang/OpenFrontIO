@@ -344,6 +344,10 @@ export function appliedWhilePaused(intent: Intent): boolean {
     intent.type === "secede" ||
     intent.type === "clear_structures" ||
     intent.type === "creative_build" ||
-    intent.type === "switch_country"
+    intent.type === "switch_country" ||
+    intent.type === "edit_country" ||
+    intent.type === "paint_owner" ||
+    intent.type === "spawn_country" ||
+    intent.type === "force_relation"
   );
 }

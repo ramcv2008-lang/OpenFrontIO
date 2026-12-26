@@ -591,6 +591,10 @@ export class NationAllianceBehavior {
   private betray(target: Player): void {
     const alliance = this.player.allianceWith(target);
     if (!alliance) return;
+    // A puppet and its overlord never betray each other; a puppet only
+    // breaks free when its loyalty runs out (PuppetExecution).
+    if (this.player.overlord() === target || target.overlord() === this.player)
+      return;
     this.player.breakAlliance(alliance);
   }
 }

@@ -4,6 +4,7 @@ import { AmbienceController } from "../controllers/AmbienceController";
 import { AttackingTroopsController } from "../controllers/AttackingTroopsController";
 import { BuildPreviewController } from "../controllers/BuildPreviewController";
 import { ClearStructuresController } from "../controllers/ClearStructuresController";
+import { CountryToolsController } from "../controllers/CountryToolsController";
 import { CreativeModeController } from "../controllers/CreativeModeController";
 import { HoverHighlightController } from "../controllers/HoverHighlightController";
 import { InvasionPathController } from "../controllers/InvasionPathController";
@@ -353,6 +354,7 @@ export function createRenderer(
     new CreativeModeController(eventBus, game),
     new TroopBarController(game),
     new SwitchCountryController(game, eventBus, transformHandler),
+    new CountryToolsController(game, eventBus, transformHandler),
     new InvasionPathController(game, eventBus, transformHandler, uiState),
     new BuildPreviewController(
       game,

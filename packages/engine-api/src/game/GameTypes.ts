@@ -405,6 +405,8 @@ export const STRUCTURE_BULK_STEPS: readonly number[] = [5, 10];
 export interface PlayerProfile {
   relations: Record<number, Relation>;
   alliances: number[];
+  /** How much this player likes each other player (by smallID), -100 to 100. */
+  opinions?: Record<number, number>;
 }
 
 export interface PlayerBorderTiles {

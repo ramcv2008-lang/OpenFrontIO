@@ -9,6 +9,12 @@ import { CityExecutionSnapshot } from "../execution/CityExecution";
 import { ClearStructuresExecutionSnapshot } from "../execution/ClearStructuresExecution";
 import { ConstructionExecutionSnapshot } from "../execution/ConstructionExecution";
 import { CreativeBuildExecutionSnapshot } from "../execution/CreativeBuildExecution";
+import {
+  EditCountryExecutionSnapshot,
+  ForceRelationExecutionSnapshot,
+  PaintOwnerExecutionSnapshot,
+  SpawnCountryExecutionSnapshot,
+} from "../execution/CreativeCountryExecution";
 import { CrowdControlExecutionSnapshot } from "../execution/CrowdControlExecution";
 import { DefensePostExecutionSnapshot } from "../execution/DefensePostExecution";
 import { DeleteUnitExecutionSnapshot } from "../execution/DeleteUnitExecution";
@@ -30,8 +36,14 @@ import { NukeExecutionSnapshot } from "../execution/NukeExecution";
 import { PauseExecutionSnapshot } from "../execution/PauseExecution";
 import { PlayerExecutionSnapshot } from "../execution/PlayerExecution";
 import { PortExecutionSnapshot } from "../execution/PortExecution";
+import {
+  MakePuppetExecutionSnapshot,
+  PuppetExecutionSnapshot,
+  ReleasePuppetExecutionSnapshot,
+} from "../execution/PuppetExecution";
 import { QuickChatExecutionSnapshot } from "../execution/QuickChatExecution";
 import { RecomputeRailClusterExecutionSnapshot } from "../execution/RecomputeRailClusterExecution";
+import { RequestAidExecutionSnapshot } from "../execution/RequestAidExecution";
 import { RetreatExecutionSnapshot } from "../execution/RetreatExecution";
 import { SAMLauncherExecutionSnapshot } from "../execution/SAMLauncherExecution";
 import { SAMMissileExecutionSnapshot } from "../execution/SAMMissileExecution";
@@ -78,6 +90,14 @@ export const EXECUTION_SNAPSHOT_TYPES = [
   ClearStructuresExecutionSnapshot,
   CreativeBuildExecutionSnapshot,
   SwitchCountryExecutionSnapshot,
+  EditCountryExecutionSnapshot,
+  ForceRelationExecutionSnapshot,
+  PaintOwnerExecutionSnapshot,
+  SpawnCountryExecutionSnapshot,
+  MakePuppetExecutionSnapshot,
+  PuppetExecutionSnapshot,
+  ReleasePuppetExecutionSnapshot,
+  RequestAidExecutionSnapshot,
   DefensePostExecutionSnapshot,
   GarrisonExecutionSnapshot,
   DeleteUnitExecutionSnapshot,

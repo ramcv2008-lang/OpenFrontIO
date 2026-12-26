@@ -196,6 +196,12 @@
   "account_settings_modal": {
     "title": "Account Settings"
   },
+  "aid": {
+    "ask_gold": "Ask gold",
+    "ask_gold_tip": "Ask this country for some of its gold. The more it likes you, the likelier a yes and the more it gives. Each ask costs some goodwill.",
+    "ask_troops": "Ask troops",
+    "ask_troops_tip": "Ask this country for some of its troops. The more it likes you, the likelier a yes and the more it gives. Each ask costs some goodwill."
+  },
   "ban_notice": {
     "appeal_prompt": "Think this is a mistake or want to appeal?",
     "category": {
@@ -1056,6 +1062,35 @@
     "verified_name": "Verified username",
     "verified_name_info": "Your username is reserved for your account and shows a verified badge in-game."
   },
+  "country_tools": {
+    "apply": "Apply",
+    "click_country": "Click a country on the map.",
+    "colour": "Colour",
+    "edit_hint": "Click a country, then change its name or colour and press Apply.",
+    "edit_menu": "Rename or recolour",
+    "edit_title": "Rename or recolour a country",
+    "name": "Name",
+    "new_name": "Name (optional)",
+    "new_name_placeholder": "New Country",
+    "nobody": "Nobody",
+    "not_chosen": "(click a country)",
+    "paint_hint": "Pick a country, then paint land to hand it over. No war needed. Pick Nobody to free the land. Buildings go with the land.",
+    "paint_menu": "Move borders",
+    "paint_title": "Move borders",
+    "painting_for": "Land goes to: {name}",
+    "peace": "Make peace",
+    "pick_country": "Pick a country",
+    "relation_hint": "Click two countries. War breaks their alliance and the stronger one attacks. Peace calls off their attacks and makes them allies.",
+    "relation_menu": "War or peace",
+    "relation_title": "Make countries fight or make peace",
+    "reset_colour": "Reset colour",
+    "spawn_hint": "Type a name if you like, then click the map. The new country takes a small round patch of land there, free land or anyone's.",
+    "spawn_menu": "Place a country",
+    "spawn_title": "Place a new country",
+    "start_over": "Start over",
+    "use_tool": "Use tool",
+    "war": "Make them fight"
+  },
   "creative": {
     "button": "Creative mode",
     "exit": "Exit creative mode",
@@ -1336,6 +1371,10 @@
   "events_display": {
     "about_to_expire": "Your alliance with {name} is about to expire!",
     "accept_alliance": "Accept",
+    "aid_gold_given": "{name} sent you {amount} gold.",
+    "aid_refused": "{name} refused to help you.",
+    "aid_refused_war": "{name} won't help you while you're fighting.",
+    "aid_troops_given": "{name} sent you {amount} troops.",
     "alliance_accepted": "accepted",
     "alliance_expired": "Your alliance with {name} expired",
     "alliance_nukes_destroyed_incoming": "{count, plural, one {# nuke launched by {name} was destroyed due to the alliance} other {# nukes launched by {name} were destroyed due to the alliance}}",
@@ -1369,6 +1408,17 @@
     "naval_invasion_inbound": "Naval invasion incoming from {name} ({troops})",
     "no_boats_available": "No boats available, max {max}",
     "other_players_count": "{count, plural, one {# other} other {# others}}",
+    "puppet_broke_free": "{name} has broken free and turned against you!",
+    "puppet_made": "{name} is now your puppet.",
+    "puppet_no_already_puppet": "{name} is already someone's puppet.",
+    "puppet_no_has_puppets": "{name} has puppets of its own.",
+    "puppet_no_is_human": "Only computer countries can be puppets.",
+    "puppet_no_limit": "You already have 3 puppets, the most allowed.",
+    "puppet_no_too_big": "You need at least twice {name}'s land.",
+    "puppet_no_too_far": "You must border {name} or be fighting it.",
+    "puppet_no_too_strong": "You need at least 3 times {name}'s troops.",
+    "puppet_no_you_are_puppet": "A puppet can't have puppets.",
+    "puppet_released": "You set {name} free.",
     "received_gold_from_captured_ship": "Received {gold} gold from ship captured from {name}",
     "received_gold_from_conquest": "Conquered {name}, received {gold} gold",
     "received_gold_from_player": "Received {gold} gold from {name}",
@@ -2741,6 +2791,10 @@
     "won_body": "You know the basics. Now try a real game: a guide will show you buildings, alliances, nukes and more.",
     "won_title": "You won!"
   },
+  "opinion": {
+    "label": "Opinion of you",
+    "tooltip": "How much this country likes you, from -100 to 100. Alliances, gifts and trade raise it. Attacks, betrayals and asking for help lower it. It drifts back to 0 over time."
+  },
   "overtime": {
     "first_place": "1st: {name} ({pct}%)",
     "started": "Overtime! The territory needed to win is now dropping.",
@@ -3158,6 +3212,21 @@
     "trusted_unlocked": "Trusted accounts only. Your account is trusted.",
     "upcoming": "Upcoming",
     "waiting_for_players": "Waiting for players"
+  },
+  "puppet": {
+    "make": "Make puppet",
+    "make_tip": "Make this country your puppet: it stays your ally, pays you 10% of its gold every 10 seconds and joins your wars. Its loyalty slowly drops; keep it up with gifts or it breaks free.",
+    "no_already_puppet": "{name} is already someone's puppet.",
+    "no_has_puppets": "{name} has puppets of its own.",
+    "no_is_human": "Only computer countries can be puppets.",
+    "no_limit": "You already have 3 puppets, the most allowed.",
+    "no_too_big": "You need at least twice {name}'s land.",
+    "no_too_far": "You must border {name} or be fighting it.",
+    "no_too_strong": "You need at least 3 times {name}'s troops.",
+    "no_you_are_puppet": "A puppet can't have puppets.",
+    "release": "Set free",
+    "release_tip": "Set this puppet free. It stays your ally and likes you more.",
+    "status": "Puppet of {name}, loyalty {loyalty}%"
   },
   "purchase_nudge": {
     "body": "Looks like you enjoy playing OpenFront! Please consider supporting us by making a purchase — any purchase makes you ad-free for life.",

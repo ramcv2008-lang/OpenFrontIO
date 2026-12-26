@@ -49,6 +49,12 @@ const BORDER_TINT_RATIO = 0.35;
 
 export class PlayerView implements PlayerLike {
   public anonymousName: string | null = null;
+  // Creative mode colour, puppet overlord and loyalty (see PlayerUpdate).
+  private colorOverride: string | null = null;
+  private overlordID: PlayerID | null = null;
+  private loyaltyValue = 0;
+  /** Goes up whenever the colour or name changes, so the map redraws it. */
+  public looksVersion = 0;
   private decoder?: PatternDecoder;
 
   /** Long-lived renderer state — mutated in place by applyUpdate(). */
@@ -90,6 +96,9 @@ export class PlayerView implements PlayerLike {
       this.state.outgoingEmojis = [];
     }
     this.static = playerStaticFromUpdate(data);
+    this.colorOverride = data.color ?? null;
+    this.overlordID = data.overlord ?? null;
+    this.loyaltyValue = data.loyalty ?? 0;
 
     // First emission always carries name + playerType (see playerStaticFromUpdate).
     if (data.clientID === game.myClientID()) {
@@ -142,7 +151,9 @@ export class PlayerView implements PlayerLike {
 
     const colors = resolvePlayerColors(
       theme,
-      theme.territoryColor(this),
+      this.colorOverride !== null
+        ? colord(this.colorOverride)
+        : theme.territoryColor(this),
       this.cosmetics,
       this.team(),
       this.game.myClientID() === this.static.clientID,
@@ -231,7 +242,14 @@ export class PlayerView implements PlayerLike {
     }
     if (pu.name !== undefined) this.static.name = pu.name;
     if (pu.displayName !== undefined) this.static.displayName = pu.displayName;
-    if (identityChanged) this.refreshCosmetics();
+    if (pu.overlord !== undefined) this.overlordID = pu.overlord;
+    if (pu.loyalty !== undefined) this.loyaltyValue = pu.loyalty;
+    const colorChanged = pu.color !== undefined;
+    if (colorChanged) this.colorOverride = pu.color ?? null;
+    if (identityChanged || colorChanged) this.refreshCosmetics();
+    if (identityChanged || colorChanged || pu.name !== undefined) {
+      this.looksVersion++;
+    }
     // applyStateUpdate refreshes outgoingEmojis every tick; re-apply the
     // "Disable emojis" setting so live emojis stay hidden when it's off (#4430).
     if (!userSettings.emojis()) {
@@ -395,6 +413,21 @@ export class PlayerView implements PlayerLike {
           : acc + Math.max(0, silo.level() - silo.missileTimerQueue().length),
       0,
     );
+  }
+
+  /** The country this one is a puppet of, if any. */
+  overlord(): PlayerView | null {
+    if (this.overlordID === null) return null;
+    try {
+      return this.game.player(this.overlordID);
+    } catch {
+      return null;
+    }
+  }
+
+  /** A puppet's loyalty to its overlord, 0 to 100. */
+  loyalty(): number {
+    return this.loyaltyValue;
   }
 
   nameLocation(): NameViewData | undefined {

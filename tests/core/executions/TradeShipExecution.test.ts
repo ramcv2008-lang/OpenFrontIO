@@ -8,7 +8,10 @@ import {
   BOAT_INDEX_CAPTURE,
   GOLD_INDEX_STEAL,
 } from "@openfront/engine-api/StatsSchemas";
-import { TradeShipExecution } from "@openfront/engine/execution/TradeShipExecution";
+import {
+  TRADE_GOODWILL,
+  TradeShipExecution,
+} from "@openfront/engine/execution/TradeShipExecution";
 import { Game, Player, Unit } from "@openfront/engine/game/Game";
 import { PathStatus } from "@openfront/engine/pathfinding/types";
 import { setup } from "../../util/Setup";
@@ -41,6 +44,7 @@ describe("TradeShipExecution", () => {
       addGold: vi.fn(),
       addTradeGold: vi.fn(),
       addPiracyGold: vi.fn(),
+      updateRelation: vi.fn(),
       units: vi.fn(() => [dstPort]),
       unitCount: vi.fn(() => 1),
       id: vi.fn(() => 1),
@@ -51,6 +55,7 @@ describe("TradeShipExecution", () => {
     dstOwner = {
       id: vi.fn(() => 2),
       addGold: vi.fn(),
+      updateRelation: vi.fn(),
       addTradeGold: vi.fn(),
       addPiracyGold: vi.fn(),
       displayName: vi.fn(() => "Destination"),
@@ -195,6 +200,15 @@ describe("TradeShipExecution", () => {
     // A normal arrival is trade, not piracy.
     expect(origOwner.addPiracyGold).not.toHaveBeenCalled();
     expect(dstOwner.addPiracyGold).not.toHaveBeenCalled();
+    // Trading partners grow fonder of each other.
+    expect(origOwner.updateRelation).toHaveBeenCalledWith(
+      dstOwner,
+      TRADE_GOODWILL,
+    );
+    expect(dstOwner.updateRelation).toHaveBeenCalledWith(
+      origOwner,
+      TRADE_GOODWILL,
+    );
   });
 
   it("should count captured-ship payout as piracy revenue only", () => {

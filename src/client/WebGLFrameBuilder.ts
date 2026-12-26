@@ -123,6 +123,8 @@ export class WebGLFrameBuilder {
   private readonly patternData: Uint8Array;
 
   private readonly knownSmallIDs = new Set<number>();
+  // Each country's PlayerView.looksVersion when last drawn.
+  private readonly looksVersions = new Map<number, number>();
   /**
    * smallIDs whose trail effect has been resolved into the effect palette.
    * Separate from knownSmallIDs because effect resolution depends on the
@@ -512,12 +514,32 @@ export class WebGLFrameBuilder {
       this.view.initSkinAtlas([...urls]);
     }
     const newPlayers: PlayerStatic[] = [];
+    const restyled: PlayerStatic[] = [];
+    let renamed = false;
     for (const p of gameView.players()) {
       const smallID = p.smallID();
-      if (this.knownSmallIDs.has(smallID)) continue;
+      if (this.knownSmallIDs.has(smallID)) {
+        // Creative mode can rename or recolour a country mid-game.
+        if (this.looksVersions.get(smallID) !== p.looksVersion) {
+          this.looksVersions.set(smallID, p.looksVersion);
+          restyled.push(this.writePlayerCosmetics(p));
+          renamed = true;
+        }
+        continue;
+      }
       this.knownSmallIDs.add(smallID);
+      this.looksVersions.set(smallID, p.looksVersion);
       newPlayers.push(this.writePlayerCosmetics(p));
     }
+    if (restyled.length > 0) {
+      this.view.updatePlayerCosmetics(
+        restyled,
+        this.palette,
+        this.patternMeta,
+        this.patternData,
+      );
+    }
+    if (renamed) this.refreshNames(gameView);
     if (newPlayers.length > 0) {
       this.view.addPlayers(
         newPlayers,

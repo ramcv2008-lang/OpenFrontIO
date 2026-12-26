@@ -209,6 +209,9 @@ export class PlayerImpl implements Player {
   private _isDisconnected = false;
   private _disconnectSnapshot: DisconnectSnapshot | null = null;
   private _playable = false;
+  private _color: string | null = null;
+  private _overlord: Player | null = null;
+  private _loyalty = 0;
 
   /**
    * Last PlayerUpdate emitted for this player on the worker→main channel.
@@ -427,6 +430,9 @@ export class PlayerImpl implements Player {
       lastDeleteUnitTick: this.lastDeleteUnitTick,
       isLobbyCreator: this.isLobbyCreator(),
       playable: this._playable,
+      color: this._color,
+      overlord: this._overlord?.id() ?? null,
+      loyalty: Math.round(this._loyalty),
     };
   }
 
@@ -756,6 +762,34 @@ export class PlayerImpl implements Player {
 
   playable(): boolean {
     return this._playable;
+  }
+
+  color(): string | null {
+    return this._color;
+  }
+
+  setColor(color: string | null): void {
+    this._color = color;
+  }
+
+  overlord(): Player | null {
+    return this._overlord;
+  }
+
+  setOverlord(overlord: Player | null): void {
+    this._overlord = overlord;
+  }
+
+  loyalty(): number {
+    return this._loyalty;
+  }
+
+  setLoyalty(loyalty: number): void {
+    this._loyalty = within(loyalty, 0, 100);
+  }
+
+  opinionOf(other: Player): number {
+    return this.relations.get(other) ?? 0;
   }
 
   setPlayable(playable: boolean): void {
@@ -1926,6 +1960,9 @@ export class PlayerImpl implements Player {
         ]),
       ),
       alliances: this.alliances().map((a) => a.other(this).smallID()),
+      opinions: Object.fromEntries(
+        [...this.relations].map(([p, v]) => [p.smallID(), Math.round(v)]),
+      ),
     };
     return rel;
   }
@@ -2069,6 +2106,9 @@ export class PlayerImpl implements Player {
         ? { ...this._disconnectSnapshot }
         : null,
       playable: this._playable,
+      color: this._color,
+      overlord: this._overlord ? w.player(this._overlord) : null,
+      loyalty: this._loyalty,
       // Never assigned until the first PlayerExecution tick; keep that apart
       // from an explicit null.
       largestClusterBoundingBox: box
@@ -2147,6 +2187,9 @@ export class PlayerImpl implements Player {
       ? { ...s.disconnectSnapshot }
       : null;
     this._playable = s.playable;
+    this._color = s.color ?? null;
+    this._overlord = s.overlord != null ? r.player(s.overlord) : null;
+    this._loyalty = s.loyalty ?? 0;
     this.lastSentUpdate = undefined;
     const box = s.largestClusterBoundingBox;
     this.largestClusterBoundingBox = box
@@ -2226,6 +2269,9 @@ export const PlayerSnapshot = snapshotType({
       })
       .nullable(),
     playable: z.boolean(),
+    color: z.string().nullable().optional(),
+    overlord: zPlayerRef().nullable().optional(),
+    loyalty: zNum().optional(),
     largestClusterBoundingBox: z
       .object({ minX: zInt(), minY: zInt(), maxX: zInt(), maxY: zInt() })
       .nullable()

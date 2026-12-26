@@ -64,6 +64,9 @@ export function diffPlayerUpdate(
     prev.lastDeleteUnitTick === next.lastDeleteUnitTick &&
     prev.isLobbyCreator === next.isLobbyCreator &&
     prev.playable === next.playable &&
+    prev.color === next.color &&
+    prev.overlord === next.overlord &&
+    prev.loyalty === next.loyalty &&
     numberArrayEqual(prev.allies, next.allies) &&
     numberArrayEqual(prev.targets, next.targets) &&
     stringArrayEqual(
@@ -132,6 +135,9 @@ export function diffPlayerUpdate(
   );
   setIfDifferent("isLobbyCreator", prev.isLobbyCreator === next.isLobbyCreator);
   setIfDifferent("playable", prev.playable === next.playable);
+  setIfDifferent("color", prev.color === next.color);
+  setIfDifferent("overlord", prev.overlord === next.overlord);
+  setIfDifferent("loyalty", prev.loyalty === next.loyalty);
   setIfDifferent("allies", numberArrayEqual(prev.allies, next.allies));
   setIfDifferent("targets", numberArrayEqual(prev.targets, next.targets));
   setIfDifferent(

@@ -16,6 +16,12 @@ import { BoatRetreatExecution } from "./BoatRetreatExecution";
 import { ClearStructuresExecution } from "./ClearStructuresExecution";
 import { ConstructionExecution } from "./ConstructionExecution";
 import { CreativeBuildExecution } from "./CreativeBuildExecution";
+import {
+  EditCountryExecution,
+  ForceRelationExecution,
+  PaintOwnerExecution,
+  SpawnCountryExecution,
+} from "./CreativeCountryExecution";
 import { CrowdControlExecution } from "./CrowdControlExecution";
 import { DeleteUnitExecution } from "./DeleteUnitExecution";
 import { DonateGoldExecution } from "./DonateGoldExecution";
@@ -28,7 +34,9 @@ import { MoveWarshipExecution } from "./MoveWarshipExecution";
 import { NationExecution } from "./NationExecution";
 import { NoOpExecution } from "./NoOpExecution";
 import { PauseExecution } from "./PauseExecution";
+import { MakePuppetExecution, ReleasePuppetExecution } from "./PuppetExecution";
 import { QuickChatExecution } from "./QuickChatExecution";
+import { RequestAidExecution } from "./RequestAidExecution";
 import { RetreatExecution } from "./RetreatExecution";
 import {
   AutoSecessionExecution,
@@ -142,6 +150,35 @@ export class Executor {
           player,
           intent.targetID,
           this.gameID_,
+        );
+      case "request_aid":
+        return new RequestAidExecution(player, intent.targetID, intent.kind);
+      case "make_puppet":
+        return new MakePuppetExecution(player, intent.targetID);
+      case "release_puppet":
+        return new ReleasePuppetExecution(player, intent.targetID);
+      case "edit_country":
+        return new EditCountryExecution(
+          player,
+          intent.targetID,
+          intent.name,
+          intent.color,
+        );
+      case "paint_owner":
+        return new PaintOwnerExecution(player, intent.tiles, intent.ownerID);
+      case "spawn_country":
+        return new SpawnCountryExecution(
+          this.gameID_,
+          player,
+          intent.tile,
+          intent.name,
+        );
+      case "force_relation":
+        return new ForceRelationExecution(
+          player,
+          intent.aID,
+          intent.bID,
+          intent.mode,
         );
       case "clear_structures":
         return new ClearStructuresExecution(player, intent.outline);

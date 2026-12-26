@@ -292,6 +292,12 @@ export interface PlayerUpdate {
   isLobbyCreator?: boolean;
   /** Scenario nations: a human may be assigned this one. */
   playable?: boolean;
+  /** Creative mode: a colour chosen for the country ("#rrggbb"), or null. */
+  color?: string | null;
+  /** The country this one is a puppet of, or null. */
+  overlord?: PlayerID | null;
+  /** A puppet's loyalty to its overlord, 0 to 100. */
+  loyalty?: number;
 }
 
 export interface AllianceView {

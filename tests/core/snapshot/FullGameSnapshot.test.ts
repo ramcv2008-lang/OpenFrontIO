@@ -199,7 +199,7 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
       // CrowdControl needs a crowdControl game; CrowdControlExecution.test.ts.
       // Secession and AutoSecession need a secessionMode game; Secession.test.ts.
       // Terraform, ClearStructures and CreativeBuild need a terraforming game;
-      // Terraform.test.ts.
+      // Terraform.test.ts. Puppet needs a puppet state; Diplomacy.test.ts.
       const neverStored = new Set([
         "Pause",
         "CrowdControl",
@@ -209,6 +209,14 @@ describe.each(VARIANTS)("full game snapshots: %s", (_, overrides) => {
         "ClearStructures",
         "CreativeBuild",
         "SwitchCountry",
+        "EditCountry",
+        "ForceRelation",
+        "PaintOwner",
+        "SpawnCountry",
+        "MakePuppet",
+        "ReleasePuppet",
+        "RequestAid",
+        "Puppet",
         "Garrison",
       ]);
       const missing = EXECUTION_SNAPSHOT_TYPES.map((t) => t.name).filter(

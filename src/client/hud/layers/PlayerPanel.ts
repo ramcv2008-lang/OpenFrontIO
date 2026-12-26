@@ -9,6 +9,7 @@ import {
 } from "@openfront/engine-api/game/GameTypes";
 import { Emoji, flattenedEmojiTable } from "@openfront/engine-api/Schemas";
 import { renderNumber, renderTroops } from "@openfront/engine-lib/Format";
+import { puppetBlocker } from "@openfront/engine-lib/Puppets";
 import type { UserMeResponse } from "@openfront/shared/ApiSchemas";
 import { assetUrl } from "@openfront/shared/AssetUrls";
 import type { Cosmetics } from "@openfront/shared/CosmeticSchemas";
@@ -54,6 +55,8 @@ import {
   SendEmbargoAllIntentEvent,
   SendEmbargoIntentEvent,
   SendEmojiIntentEvent,
+  SendPuppetIntentEvent,
+  SendRequestAidIntentEvent,
   SendTargetPlayerIntentEvent,
 } from "../../Transport";
 import { UIState } from "../../UIState";
@@ -678,20 +681,134 @@ export class PlayerPanel extends LitElement implements Controller {
     `;
   }
 
+  /**
+   * The opinion meter: how much a computer country likes you, from -100 to
+   * 100, and for a puppet, whose puppet it is and how loyal.
+   */
   private renderRelationPillIfNation(other: PlayerView, my: PlayerView) {
-    if (other.type() !== PlayerType.Nation) return html``;
-    if (other.isTraitor()) return html``;
-    if (my?.isAlliedWith && my.isAlliedWith(other)) return html``;
-    if (!this.otherProfile || !my) return html``;
-
+    if (!my || other === my) return html``;
+    const overlord = other.overlord();
+    const puppetLine =
+      overlord !== null
+        ? html`<div class="mt-1 text-xs text-amber-200">
+            ${translateText("puppet.status", {
+              name: overlord.displayName(),
+              loyalty: other.loyalty(),
+            })}
+          </div>`
+        : html``;
+    if (other.type() === PlayerType.Human || !this.otherProfile) {
+      return puppetLine;
+    }
+    const opinion = this.otherProfile.opinions?.[my.smallID()] ?? 0;
     const relation =
-      this.otherProfile.relations?.[my.smallID()] ?? Relation.Neutral;
+      opinion < -50
+        ? Relation.Hostile
+        : opinion < 0
+          ? Relation.Distrustful
+          : opinion < 50
+            ? Relation.Neutral
+            : Relation.Friendly;
     const cls = this.getRelationClass(relation);
     const name = this.getRelationName(relation);
+    const fill = opinion >= 0 ? "bg-emerald-400" : "bg-red-400";
+    const left = opinion >= 0 ? 50 : 50 + opinion / 2;
+    const width = Math.abs(opinion) / 2;
 
     return html`
-      <div class="mt-1">
-        <span class="text-sm font-semibold ${cls}">${name}</span>
+      <div
+        class="mt-1 flex items-center gap-2"
+        title=${translateText("opinion.tooltip")}
+      >
+        <span class="text-xs text-zinc-300"
+          >${translateText("opinion.label")}</span
+        >
+        <span class="text-sm font-semibold ${cls}"
+          >${name} ${opinion > 0 ? "+" : ""}${opinion}</span
+        >
+        <div class="relative h-2 flex-1 rounded-full bg-white/10">
+          <div
+            class="absolute top-0 h-2 rounded-full ${fill}"
+            style="left:${left}%;width:${width}%"
+          ></div>
+          <div
+            class="absolute top-[-2px] h-3 w-px bg-white/60"
+            style="left:50%"
+          ></div>
+        </div>
+      </div>
+      ${puppetLine}
+    `;
+  }
+
+  /** Ask for troops or gold, and make or release a puppet. */
+  private renderDiplomacy(my: PlayerView, other: PlayerView) {
+    if (other === my || other.type() === PlayerType.Human) return html``;
+    if (!other.isAlive() || !my.isAlive()) return html``;
+    const isMyPuppet = other.overlord() === my;
+    const blocker = isMyPuppet
+      ? null
+      : puppetBlocker({
+          targetIsHuman: false,
+          targetHasOverlord: other.overlord() !== null,
+          targetHasPuppets: this.g
+            .players()
+            .some((p) => p.overlord() === other),
+          youHaveOverlord: my.overlord() !== null,
+          yourPuppets: this.g.players().filter((p) => p.overlord() === my)
+            .length,
+          yourTroops: my.troops(),
+          theirTroops: other.troops(),
+          yourTiles: my.numTilesOwned(),
+          theirTiles: other.numTilesOwned(),
+          // The engine checks the border; the button can't see it.
+          inReach: true,
+        });
+    const ask = (kind: "troops" | "gold") => (e: MouseEvent) => {
+      e.stopPropagation();
+      this.eventBus.emit(new SendRequestAidIntentEvent(other.id(), kind));
+    };
+    const puppet = (release: boolean) => (e: MouseEvent) => {
+      e.stopPropagation();
+      this.eventBus.emit(new SendPuppetIntentEvent(other.id(), release));
+    };
+    return html`
+      <div class="grid auto-cols-fr grid-flow-col gap-1">
+        ${actionButton({
+          onClick: ask("troops"),
+          icon: "troops",
+          title: translateText("aid.ask_troops_tip"),
+          label: translateText("aid.ask_troops"),
+        })}
+        ${actionButton({
+          onClick: ask("gold"),
+          icon: "gold",
+          title: translateText("aid.ask_gold_tip"),
+          label: translateText("aid.ask_gold"),
+        })}
+        ${
+          isMyPuppet
+            ? actionButton({
+                onClick: puppet(true),
+                icon: "swap",
+                title: translateText("puppet.release_tip"),
+                label: translateText("puppet.release"),
+                type: "green",
+              })
+            : actionButton({
+                onClick: puppet(false),
+                icon: "nation",
+                title:
+                  blocker === null
+                    ? translateText("puppet.make_tip")
+                    : translateText(`puppet.no_${blocker}`, {
+                        name: other.displayName(),
+                      }),
+                label: translateText("puppet.make"),
+                type: "indigo",
+                disabled: blocker !== null,
+              })
+        }
       </div>
     `;
   }
@@ -1164,6 +1281,7 @@ export class PlayerPanel extends LitElement implements Controller {
               : ""
           }
         </div>
+        ${this.renderDiplomacy(my, other)}
         <ui-divider color="bg-white/10"></ui-divider>
         ${
           other === my

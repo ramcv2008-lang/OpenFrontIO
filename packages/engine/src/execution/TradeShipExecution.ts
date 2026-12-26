@@ -24,6 +24,9 @@ import type {
   SnapshotWriter,
 } from "../snapshot/SnapshotContext";
 
+/** Opinion each side gains of the other when a trade ship arrives. */
+export const TRADE_GOODWILL = 2;
+
 export class TradeShipExecution implements Execution {
   private active = true;
   private mg: Game;
@@ -214,6 +217,13 @@ export class TradeShipExecution implements Execution {
       this._dstPort.owner().addGold(gold, this._dstPort.tile());
       this.srcPort.owner().addTradeGold(gold);
       this._dstPort.owner().addTradeGold(gold);
+      // Trading partners grow a little fonder of each other.
+      const src = this.srcPort.owner();
+      const dst = this._dstPort.owner();
+      if (src !== dst) {
+        src.updateRelation(dst, TRADE_GOODWILL);
+        dst.updateRelation(src, TRADE_GOODWILL);
+      }
       // Record stats
       this.mg
         .stats()
