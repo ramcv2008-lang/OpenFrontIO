@@ -617,7 +617,7 @@
          The events column takes no more than that height. -->
     <div
       id="game-bottom-hud"
-      class="[body:not(.in-game)_&]:hidden! hud-zoom fixed top-[max(calc(5rem+var(--game-health-offset,0px)),calc(var(--top-hud-bottom,0px)/var(--hud-zoom,1)+0.5rem))] bottom-0 left-0 w-full z-[200] flex flex-col max-sm:justify-end pointer-events-none sm:flex-row sm:max-lg:landscape:flex-row-reverse sm:items-end lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end min-[1200px]:px-4"
+      class="[body:not(.in-game)_&]:hidden! hud-zoom fixed top-[max(calc(5rem+var(--game-health-offset,0px)),calc(var(--top-hud-bottom,0px)/var(--hud-zoom,1)+0.5rem))] bottom-0 left-0 w-full z-[200] flex flex-col max-sm:justify-end pointer-events-none sm:flex-row sm:max-lg:landscape:flex-row-reverse sm:items-end lg:grid lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[minmax(0,1fr)_auto] lg:items-end min-[1200px]:px-4 min-[1200px]:pb-2"
       style="
         padding-bottom: env(safe-area-inset-bottom);
         padding-left: env(safe-area-inset-left);
@@ -626,7 +626,7 @@
     >
       <!-- HUD: <sm contents (children join outer flex), sm+ flex-col 460px, lg+ col-2 -->
       <div
-        class="contents sm:flex sm:flex-col sm:pointer-events-none w-full sm:w-[500px] lg:w-fit lg:min-w-[500px] lg:col-start-2 sm:z-10"
+        class="contents sm:flex sm:flex-col sm:pointer-events-none w-full sm:w-[500px] lg:w-[380px] lg:col-start-3 lg:row-start-2 lg:justify-self-end sm:z-10"
       >
         <attacks-display
           class="w-full lg:w-0 lg:min-w-full pointer-events-auto order-1 sm:order-none max-sm:side-bar:pe-8"
@@ -678,7 +678,7 @@
            carry buttons, so they stay whole, and scroll only when they alone
            are taller than the column. -->
       <div
-        class="flex flex-col justify-end min-w-0 min-h-0 pointer-events-none order-2 sm:order-none z-20 sm:flex-1 sm:self-stretch sm:side-bar:pr-9 sm:max-lg:landscape:-ml-[env(safe-area-inset-left)] sm:max-lg:landscape:-mb-[env(safe-area-inset-bottom)] lg:col-start-3"
+        class="flex flex-col justify-end min-w-0 min-h-0 pointer-events-none order-2 sm:order-none z-20 sm:flex-1 sm:self-stretch sm:side-bar:pr-9 sm:max-lg:landscape:-ml-[env(safe-area-inset-left)] sm:max-lg:landscape:-mb-[env(safe-area-inset-bottom)] lg:col-start-3 lg:row-start-1 lg:pb-2"
       >
         <div
           class="hud-zoom-feed flex flex-col min-h-0 items-end sm:max-lg:landscape:items-start"
@@ -721,12 +721,18 @@
     <div
       class="[body:not(.in-game)_&]:hidden! contents lg:fixed lg:top-0 lg:inset-x-0 lg:z-1000 lg:grid lg:grid-cols-[minmax(max-content,1fr)_minmax(0,max-content)_minmax(max-content,1fr)] lg:items-start lg:pointer-events-none"
     >
-      <game-left-sidebar
-        class="hud-zoom lg:col-start-1 lg:justify-self-start"
-      ></game-left-sidebar>
-      <player-info-overlay
-        class="hud-zoom lg:col-start-2 lg:min-w-0"
-      ></player-info-overlay>
+      <!-- This fork: from lg the other country's card sits under the
+           leaderboard on the left, leaving the middle of the screen free. -->
+      <div
+        class="contents lg:flex lg:flex-col lg:items-start lg:gap-2 lg:col-start-1 lg:justify-self-start"
+      >
+        <game-left-sidebar
+          class="hud-zoom lg:justify-self-start"
+        ></game-left-sidebar>
+        <player-info-overlay
+          class="hud-zoom lg:min-w-0 lg:ml-2"
+        ></player-info-overlay>
+      </div>
       <div
         id="game-right-hud"
         style="margin-top: var(--game-health-offset, 0px)"

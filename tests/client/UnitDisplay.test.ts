@@ -124,7 +124,9 @@ describe("mobile UnitDisplay layout", () => {
       );
       expect(grid?.classList.contains("grid-flow-col")).toBe(true);
       expect(grid?.classList.contains("auto-cols-fr")).toBe(true);
-      expect(grid?.classList.contains("lg:auto-cols-max")).toBe(true);
+      // From lg it sits in the right-hand column: two rows of six.
+      expect(grid?.classList.contains("lg:grid-cols-6")).toBe(true);
+      expect(grid?.classList.contains("lg:grid-flow-row")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-flow-row")).toBe(true);
       expect(grid?.classList.contains("side-bar:grid-cols-1")).toBe(true);
       expect(grid?.children).toHaveLength(11);

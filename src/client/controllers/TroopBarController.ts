@@ -7,6 +7,7 @@ import { GameView } from "../view/GameView";
 const GREEN = "#22c55e";
 const BLUE = "#3b82f6";
 const RED = "#ef4444";
+const ORANGE = "#f97316";
 
 /** Troops split three ways: in bases, free, and out fighting. */
 export interface TroopSplit {
@@ -57,29 +58,40 @@ export class TroopBarController implements Controller {
     for (const boat of me.units(UnitType.TransportShip)) {
       split.fighting += boat.troops();
     }
-    this.draw(split);
+    let incoming = 0;
+    for (const attack of me.incomingAttacks()) incoming += attack.troops;
+    this.draw(split, incoming);
   }
 
+  /**
+   * A horizontal bar at the top of the player's own panel (the control
+   * panel), or on its own at the left edge if that panel isn't there.
+   */
   private build() {
     const root = document.createElement("div");
     root.dataset.garrisonBar = "";
+    const panel = document.querySelector("control-panel");
+    const host = panel?.parentElement ?? null;
     root.style.cssText =
-      "position:fixed;left:8px;top:50%;transform:translateY(-50%);" +
-      "z-index:900;display:flex;flex-direction:column;align-items:center;" +
-      "gap:4px;pointer-events:auto;font:12px sans-serif;color:#fff;";
+      "display:flex;flex-direction:column;gap:3px;padding:6px 8px 2px;" +
+      "pointer-events:auto;font:12px sans-serif;color:#fff;" +
+      (host === null
+        ? "position:fixed;left:8px;top:50%;width:260px;z-index:900;" +
+          "background:rgba(0,0,0,0.6);border-radius:8px;"
+        : "");
     const bar = document.createElement("div");
     bar.style.cssText =
-      "width:16px;height:220px;border-radius:8px;overflow:hidden;" +
-      "background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.4);" +
-      "display:flex;flex-direction:column-reverse;";
+      "height:8px;border-radius:4px;overflow:hidden;" +
+      "background:rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.3);" +
+      "display:flex;flex-direction:row;";
     const part = (color: string, id: string) => {
       const el = document.createElement("div");
       el.dataset.part = id;
-      el.style.cssText = `background:${color};width:100%;height:0%;transition:height 0.3s;`;
+      el.style.cssText = `background:${color};height:100%;width:0%;transition:width 0.3s;`;
       bar.appendChild(el);
       return el;
     };
-    // Bottom to top: bases, free, fighting.
+    // Left to right: garrisons, free, fighting.
     this.parts = {
       bases: part(GREEN, "bases"),
       free: part(BLUE, "free"),
@@ -87,28 +99,32 @@ export class TroopBarController implements Controller {
     };
     const label = document.createElement("div");
     label.style.cssText =
-      "background:rgba(0,0,0,0.6);padding:2px 4px;border-radius:4px;" +
-      "text-align:center;line-height:1.3;white-space:nowrap;";
+      "display:flex;flex-wrap:wrap;gap:2px 10px;line-height:1.3;white-space:nowrap;";
     root.append(bar, label);
-    document.body.appendChild(root);
+    if (host !== null) host.insertBefore(root, panel);
+    else document.body.appendChild(root);
     this.root = root;
     this.label = label;
   }
 
-  private draw(split: TroopSplit) {
-    if (this.root === null) this.build();
+  private draw(split: TroopSplit, incoming: number) {
+    if (this.root === null || !this.root.isConnected) this.build();
     this.root!.style.display = "flex";
     const shares = troopShares(split);
     for (const key of ["bases", "free", "fighting"] as const) {
-      this.parts![key].style.height = `${shares[key]}%`;
+      this.parts![key].style.width = `${shares[key]}%`;
     }
     const line = (color: string, key: string, troops: number) =>
-      `<span style="color:${color}">■</span> ${translateText(key)} ${renderTroops(troops)}`;
-    const text = [
+      `<span><span style="color:${color}">■</span> ${translateText(key)} ${renderTroops(troops)}</span>`;
+    const parts = [
       line(GREEN, "troop_bar.bases", split.bases),
       line(BLUE, "troop_bar.free", split.free),
       line(RED, "troop_bar.fighting", split.fighting),
-    ].join("<br>");
+    ];
+    if (incoming > 0) {
+      parts.push(line(ORANGE, "troop_bar.incoming", incoming));
+    }
+    const text = parts.join("");
     if (text !== this.lastText) {
       this.lastText = text;
       this.label!.innerHTML = text;

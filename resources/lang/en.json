@@ -4120,7 +4120,8 @@
     "bases": "Garrisons",
     "fighting": "Fighting",
     "free": "Free",
-    "title": "Your troops: green in garrisons, blue free to use, red fighting"
+    "incoming": "Attacking you",
+    "title": "Your troops: green in garrisons, blue free to use, red out fighting. Orange: enemy troops attacking you right now."
   },
   "troubleshooting": {
     "battery": "Battery",
